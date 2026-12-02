@@ -181,7 +181,10 @@ PY
 
 port_file() { printf '%s/%s.port' "$STATE_DIR" "$1"; }
 plist_path() { printf '%s/Library/LaunchAgents/%s.%s.plist' "$HOME" "$LABEL_PREFIX" "$1"; }
-unit_path() { printf '%s/systemd/user/%s-%s.service' "${XDG_CONFIG_HOME:-$HOME/.config}" "$UNIT_PREFIX" "$1"; }
+unit_dir() { printf '%s/systemd/user' "${XDG_CONFIG_HOME:-$HOME/.config}"; }
+# One template unit, prized-t3-tunnel@NAME, with each box's port in a state file.
+unit_name() { printf '%s@%s.service' "$UNIT_PREFIX" "$1"; }
+env_file() { printf '%s/%s.env' "$STATE_DIR" "$1"; }
 tunnel_log() { printf '%s/tunnel-%s.log' "$STATE_DIR" "$1"; }
 
 port_in_use() {
@@ -246,31 +249,39 @@ EOF
 }
 
 start_tunnel_linux() {
-  local name="$1" port="$2" prized_bin="$3" unit
-  unit="$(unit_path "$name")"
-  mkdir -p "$(dirname "$unit")"
-  cat >"$unit" <<EOF
-[Unit]
-Description=Prized tunnel to the T3 server on $name
+  local name="$1" port="$2" prized_bin="$3" dir template wants unit
+  dir="$(unit_dir)"
+  template="$dir/$UNIT_PREFIX@.service"
+  wants="$dir/default.target.wants"
+  mkdir -p "$dir" "$wants"
+  printf 'PRIZED_T3_PORT=%s\n' "$port" >"$(env_file "$name")"
+  unit="[Unit]
+Description=Prized tunnel to the T3 server on %i
 After=network-online.target
 
 [Service]
-ExecStart=$prized_bin proxy $name $REMOTE_PORT:$port
+EnvironmentFile=$STATE_DIR/%i.env
+ExecStart=$prized_bin proxy %i $REMOTE_PORT:\${PRIZED_T3_PORT}
 Environment=PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
 Restart=always
 RestartSec=10
-StandardOutput=append:$(tunnel_log "$name")
-StandardError=append:$(tunnel_log "$name")
+StandardOutput=append:$STATE_DIR/tunnel-%i.log
+StandardError=append:$STATE_DIR/tunnel-%i.log
 
 [Install]
-WantedBy=default.target
-EOF
-  # Never wait on systemd jobs: a wedged user job queue (or a flaky D-Bus) blocks
-  # waiting calls for good. The caller probes the port, which is what counts.
-  bounded 20 systemctl --user daemon-reload 2>/dev/null || true
-  bounded 20 systemctl --user enable "$(basename "$unit")" >/dev/null 2>&1 || true
-  bounded 20 systemctl --user restart --no-block "$(basename "$unit")" 2>/dev/null ||
-    log "systemctl reported an error starting $(basename "$unit"); checking the port anyway"
+WantedBy=default.target"
+  # systemd 259 can stop dispatching user jobs after reload -> stop -> reload
+  # (systemd#44756), so reload only when the template is new or changed: starting,
+  # stopping and enabling an instance of a loaded template needs no reload.
+  if [[ ! -f "$template" ]] || [[ "$(cat "$template")" != "$unit" ]]; then
+    printf '%s\n' "$unit" >"$template"
+    bounded 20 systemctl --user daemon-reload 2>/dev/null || true
+  fi
+  # Enable by hand: `systemctl enable` reloads the manager.
+  ln -sfn "$template" "$wants/$(unit_name "$name")"
+  # Never wait on systemd jobs; the caller probes the port, which is what counts.
+  bounded 20 systemctl --user restart --no-block "$(unit_name "$name")" 2>/dev/null ||
+    log "systemctl reported an error starting $(unit_name "$name"); checking the port anyway"
 }
 
 cmd_tunnel() {
@@ -302,12 +313,19 @@ stop_tunnel() {
     rm -f "$(plist_path "$name")"
     ;;
   Linux)
-    bounded 20 systemctl --user disable "$UNIT_PREFIX-$name.service" >/dev/null 2>&1 || true
-    bounded 20 systemctl --user stop --no-block "$UNIT_PREFIX-$name.service" >/dev/null 2>&1 || true
-    rm -f "$(unit_path "$name")"
-    bounded 20 systemctl --user daemon-reload 2>/dev/null || true
+    # No reload here (systemd#44756): drop the wants link, stop the instance.
+    rm -f "$(unit_dir)/default.target.wants/$(unit_name "$name")" "$(env_file "$name")"
+    bounded 20 systemctl --user stop --no-block "$(unit_name "$name")" >/dev/null 2>&1 || true
+    # A per-box unit from before the template: stop it and remove its files.
+    if [[ -f "$(unit_dir)/$UNIT_PREFIX-$name.service" ]]; then
+      bounded 20 systemctl --user stop --no-block "$UNIT_PREFIX-$name.service" >/dev/null 2>&1 || true
+      rm -f "$(unit_dir)/$UNIT_PREFIX-$name.service" "$(unit_dir)/default.target.wants/$UNIT_PREFIX-$name.service"
+    fi
     # If the stop job is stuck behind others, end the proxy itself.
     pkill -f "prized proxy $name $REMOTE_PORT:" 2>/dev/null || true
+    # A stop after a reload arms systemd#44756 for the next reload (by anything);
+    # a reexec clears that state and also recovers an already stalled queue.
+    bounded 30 systemctl --user daemon-reexec 2>/dev/null || true
     ;;
   esac
 }
