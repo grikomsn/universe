@@ -20,17 +20,20 @@
     ]
   },
   "inputNeededNotifEnabled": true,
-  "model": "opus",
+  "model": "claude-fable-5-2[1m]",
   "modelSettings": {
-    "claude-sonnet-5-5": {
+    "claude-fable-5-2": {
       "effortLevel": "high"
     },
     "claude-opus-5-5": {
       "effortLevel": "high"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "high"
     }
   },
   "skipWorkflowUsageWarning": true,
+  "switchModelsOnFlag": false,
   "theme": "auto",
-  "tui": "fullscreen",
-  "switchModelsOnFlag": false
+  "tui": "fullscreen"
 }
