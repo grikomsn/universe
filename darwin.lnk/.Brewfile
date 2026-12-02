@@ -1,6 +1,8 @@
 tap "abue-ammar/tinycast", trusted: true
 tap "anomalyco/tap"
+tap "ardia-browser/tap"
 tap "atlassian/acli"
+tap "incoai/tap"
 tap "supabase/tap"
 tap "tw93/tap", trusted: { formulae: ["mole"] }
 tap "yarlson/lnk"
@@ -16,8 +18,6 @@ brew "awscli"
 brew "ncurses"
 # Bourne-Again SHell, a UNIX command interpreter
 brew "bash"
-# Cryptography and SSL/TLS Toolkit
-brew "openssl@3"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Searches a binary image for embedded files and executable code
@@ -90,6 +90,8 @@ brew "mole"
 brew "neovim"
 # OpenBSD freely-licensed SSH connectivity tools
 brew "openssh"
+# Cryptography and SSL/TLS Toolkit
+brew "openssl@3"
 # Swiss-army knife of markup format conversion
 brew "pandoc"
 # Pinentry for GPG on Mac
@@ -124,12 +126,16 @@ brew "xcodegen"
 brew "zsh"
 # Software to interact with Atlassian Cloud from the terminal
 brew "atlassian/acli/acli", trusted: true
+# Local inference engine for Apple silicon, built around the model
+brew "incoai/tap/splash", trusted: true
 # Supabase CLI
 brew "supabase/tap/supabase", trusted: true
 # Git-native dotfiles management that doesn't suck
 brew "yarlson/lnk/lnk", trusted: true
 # AirPods companion app
 cask "airbuddy"
+# Web browser with Arc's sidebar and Dia's polish
+cask "ardia-browser/tap/ardia", trusted: true
 # Tool to flash OS images to SD cards & USB drives
 cask "balenaetcher"
 # Display management tool
@@ -144,19 +150,23 @@ cask "claude-code@latest"
 cask "cleanshot"
 # Image, video and clipboard optimiser
 cask "clop"
-# Write, edit, and chat about your code with AI
-cask "cursor"
 # Server and cloud storage browser
 cask "cyberduck"
 # Database version management tool
 cask "dbngin"
 # Voice and text chat software
 cask "discord"
+# Neo-grotesque sans serif typeface for Latin and Cyrillic
 cask "font-geist"
+# Monospaced typeface for Latin and Cyrillic
 cask "font-geist-mono"
+# Geist Mono patched with Nerd Fonts developer icons
 cask "font-geist-mono-nerd-font"
+# Sans serif designed for interface text on screens
 cask "font-inter"
+# Neo-grotesque sans serif typeface for Latin, Greek and Cyrillic
 cask "font-inter-tight"
+# SF Mono with Powerline status line symbols
 cask "font-sf-mono-for-powerline"
 # Git client
 cask "fork"
@@ -254,8 +264,6 @@ mas "Velja", id: 1607635845
 vscode "aaron-bond.better-comments"
 vscode "adpyke.vscode-userscript"
 vscode "anthropic.claude-code"
-vscode "anysphere.remote-containers"
-vscode "anysphere.remote-ssh"
 vscode "astro-build.astro-vscode"
 vscode "bierner.comment-tagged-templates"
 vscode "bierner.emojisense"
@@ -361,5 +369,3 @@ go "honnef.co/go/tools/cmd/staticcheck"
 uv "marker-pdf[full]"
 uv "markitdown[all]"
 uv "streamlit"
-npm "agent-desktop"
-npm "corepack"
