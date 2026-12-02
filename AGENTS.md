@@ -17,6 +17,8 @@ bash scripts/skills-restore.sh # restore skills from .agents/.skill-lock.json
 bash scripts/skills-link.sh   # link personal skills into extra Claude profiles (~/.claude_*/skills)
 bash scripts/completions.sh   # regenerate gitignored fish completions
 bash scripts/unstable/headless-x11.sh register|deregister|status # virtual X11 display (Xvfb + openbox) on headless Linux
+bash scripts/prized-t3.sh up|attach|detach|status|down NAME # Prized box as a linked T3 env here + on fleet main machines (via rex)
+t3 workflow start prized-box --key NAME --input '{"name":"NAME"}' # same, as a durable T3 workflow (.t3/workflows)
 ```
 
 Validate + format after changes:

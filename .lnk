@@ -9,6 +9,7 @@
 .gitconfig-common
 .pi/agent/settings.json
 .profile
+.t3/workflows/prized-box.ts
 .zprofile
 .zshenv
 .zshrc
