@@ -7,9 +7,20 @@
   "doubleEscapeAction": "tree",
   "editorPaddingX": 0,
   "enableInstallTelemetry": false,
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-provider-ampersand-bridge\",\"scope\":\"user\"}": "0.2.0",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
+    "{\"source\":\"npm:pi-thinking-steps\",\"scope\":\"user\"}": "1.3.32"
+  },
   "fullscreenScrollbar": "auto",
   "hideThinkingBlock": true,
-  "lastChangelogVersion": "1.5.1",
+  "lastChangelogVersion": "1.7.0",
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  },
   "outputPad": 1,
   "packages": [
     "npm:@ff-labs/pi-fff",
@@ -22,7 +33,6 @@
     "npm:pi-web-extension"
   ],
   "quietStartup": false,
-  "showCacheMissNotices": true,
   "showHardwareCursor": true,
   "steeringMode": "one-at-a-time",
   "terminal": {
@@ -31,10 +41,5 @@
   "theme": "system",
   "transport": "auto",
   "treeFilterMode": "default",
-  "tuiMode": "regular",
-  "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-provider-ampersand-bridge\",\"scope\":\"user\"}": "0.2.0",
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.87.0",
-    "{\"source\":\"npm:pi-thinking-steps\",\"scope\":\"user\"}": "1.2.0"
-  }
+  "tuiMode": "regular"
 }
