@@ -42,6 +42,8 @@ brew "fish"
 brew "flarectl"
 # Fast and simple Node.js version manager
 brew "fnm"
+# Manage Flutter SDK versions per project
+brew "fvm"
 # Command-line fuzzy finder written in Go
 brew "fzf"
 # TIFF library and utilities

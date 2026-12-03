@@ -46,6 +46,15 @@ if status is-interactive; and type -q fnm
     fnm env --use-on-cd | source
 end
 
+# fvm: `fvm global <version>` links ~/fvm/default (flutter, dart); `dart pub
+# global activate` tools land in ~/.pub-cache/bin
+if test -d $HOME/fvm/default/bin
+    fish_add_path $HOME/fvm/default/bin
+end
+if test -d $HOME/.pub-cache/bin
+    fish_add_path $HOME/.pub-cache/bin
+end
+
 # ghostty
 if test -d /Applications/Ghostty.app/Contents/MacOS
     fish_add_path /Applications/Ghostty.app/Contents/MacOS

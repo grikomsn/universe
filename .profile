@@ -100,6 +100,11 @@ if [ -n "${FNM_PATH:-}" ]; then
   path_prepend "$FNM_PATH"
 fi
 
+# fvm: `fvm global <version>` links ~/fvm/default (flutter, dart); `dart pub
+# global activate` tools land in ~/.pub-cache/bin
+path_prepend "$HOME/fvm/default/bin"
+path_prepend "$HOME/.pub-cache/bin"
+
 path_prepend "/Applications/Ghostty.app/Contents/MacOS"
 
 export GOPATH="$HOME/.go"
