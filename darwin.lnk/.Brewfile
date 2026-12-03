@@ -110,7 +110,6 @@ brew "pinentry-mac"
 # Write once, build anywhere Lua-based build system
 brew "premake"
 # Interpreted, interactive, object-oriented programming language
-brew "python@3.12"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Static analysis and lint tool, for (ba)sh scripts
