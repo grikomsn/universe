@@ -3,8 +3,9 @@
 set -euo pipefail
 
 # brewfile-entries.sh - print the names of one Brewfile entry type, one per
-# line (e.g. `vscode`, `npm`, `go`, `uv`). The Brewfile is the single source
-# of truth for editor extensions and language-toolchain globals.
+# line (e.g. `vscode`, `go`, `uv`). The Brewfile is the source of truth for
+# editor extensions and go/uv globals; npm and bun globals live in the Npmfile
+# and Bunfile, which `brew bundle dump` can't drop.
 
 type="${1:?usage: $0 <entry-type>}"
 repo_brewfile="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/Brewfile"

@@ -3,7 +3,7 @@
 set -euo pipefail
 
 # globals.sh - idempotent cross-platform language-toolchain globals, read from
-# the Brewfile's `npm`, `go`, and `uv` entries, plus the Bunfile, Composerfile,
+# the Brewfile's `go` and `uv` entries, plus the Npmfile, Bunfile, Composerfile,
 # Ghfile, pecl extensions, and fvm on Linux. Unlike `brew bundle`, this also
 # upgrades already-installed globals and runs on Linux.
 
@@ -18,6 +18,12 @@ run_step() {
 
 entries() {
   bash "$script_dir/brewfile-entries.sh" "$1"
+}
+
+# Package names from a repo-root manifest (Npmfile, Bunfile, ...), skipping
+# comments and blank lines.
+manifest() {
+  grep -vE '^[[:space:]]*(#|$)' "$script_dir/../$1"
 }
 
 # bootstrap runs in a non-login bash that never sourced ~/.profile; match its
@@ -36,12 +42,12 @@ if command -v fnm >/dev/null; then
   eval "$(fnm env --shell bash)"
 fi
 
-# --- npm globals ---
+# --- npm globals (Npmfile) ---
 if command -v npm >/dev/null; then
   npm_pkgs=()
   while IFS= read -r pkg; do
     npm_pkgs+=("$pkg@latest")
-  done < <(entries npm)
+  done < <(manifest Npmfile)
   # npm 12 blocks dependency install scripts by default; these packages need
   # their postinstall to link the native binary.
   run_step "npm globals" npm install -g --allow-scripts=agent-browser,agent-desktop "${npm_pkgs[@]}"
@@ -62,7 +68,7 @@ if command -v bun >/dev/null; then
   bun_pkgs=()
   while IFS= read -r pkg; do
     bun_pkgs+=("$pkg@latest")
-  done < <(grep -vE '^[[:space:]]*(#|$)' "$script_dir/../Bunfile")
+  done < <(manifest Bunfile)
   run_step "bun globals" bun install --global "${bun_pkgs[@]}"
 else
   echo "bun not found; skipping bun globals" >&2
@@ -112,7 +118,7 @@ if command -v composer >/dev/null; then
   composer_pkgs=()
   while IFS= read -r pkg; do
     composer_pkgs+=("$pkg")
-  done < <(grep -vE '^[[:space:]]*(#|$)' "$script_dir/../Composerfile")
+  done < <(manifest Composerfile)
   run_step "composer globals" composer global require --no-interaction "${composer_pkgs[@]}"
 else
   echo "composer not found; skipping composer globals" >&2
@@ -176,7 +182,7 @@ if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
     else
       run_step "gh $extension" gh extension install "$extension"
     fi
-  done < <(grep -vE '^[[:space:]]*(#|$)' "$script_dir/../Ghfile")
+  done < <(manifest Ghfile)
 else
   echo "gh not found or not logged in; skipping gh extensions" >&2
 fi
