@@ -79,9 +79,6 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
 fi
 
 if [[ "$(uname -s)" == "Linux" ]]; then
-  # Headless-safe defaults: skip the ~10 GB CUDA marker-pdf wheels, and
-  # keep rustup's TTY-gated prompt out of non-interactive installs.
-  export SKIP_MARKER_PDF="${SKIP_MARKER_PDF:-1}"
   if command -v dnf >/dev/null 2>&1; then
     sudo dnf install -y fish git jq curl wget
   fi

@@ -159,18 +159,12 @@ if [[ "$(uname -s)" == "Linux" ]]; then
 fi
 
 # --- uv tools ---
-# marker-pdf[full] pulls CUDA/cuDNN wheels (~10 GB) on Linux; on GPU-less
-# headless boxes consider skipping it: SKIP_MARKER_PDF=1 bash globals.sh
 [[ -x "$HOME/.local/bin/uv" ]] && PATH="$HOME/.local/bin:$PATH"
 if command -v uv >/dev/null; then
   # install.sh installs uv once with the standalone installer, and nothing else
   # updates it; an old uv only knows old Python releases to install.
   run_step "uv self update" uv self update
   while IFS= read -r pkg; do
-    if [[ "$pkg" == marker-pdf* && "${SKIP_MARKER_PDF:-0}" == "1" ]]; then
-      echo "== uv $pkg skipped (SKIP_MARKER_PDF=1)"
-      continue
-    fi
     run_step "uv $pkg" uv tool install --upgrade "$pkg"
   done < <(entries uv)
 else
