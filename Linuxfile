@@ -31,6 +31,10 @@ fzf
 git-filter-repo
 # Git extension for versioning large files (gitconfig requires the lfs filter)
 git-lfs
+# Audit git repos for secrets
+gitleaks
+# Open-source GitLab command-line tool
+glab
 # C/C++ toolchain for native build scripts (e.g. node-pty postinstall)
 gcc
 gcc-c++
