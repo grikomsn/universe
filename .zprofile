@@ -1,5 +1,10 @@
 if [[ -n "${HOMEBREW_PREFIX:-}" && -x "$HOMEBREW_PREFIX/bin/brew" ]]; then
   eval "$("$HOMEBREW_PREFIX/bin/brew" shellenv)"
+  # shellenv just put $HOMEBREW_PREFIX/bin (core php) in front; keep the
+  # keg-only php@8.5 from .profile ahead of it
+  if [[ -d "$HOMEBREW_PREFIX/opt/php@8.5/bin" ]]; then
+    path=("$HOMEBREW_PREFIX/opt/php@8.5/bin" "$HOMEBREW_PREFIX/opt/php@8.5/sbin" ${path:#$HOMEBREW_PREFIX/opt/php@8.5/*})
+  fi
 fi
 
 # Where `mkcert -CAROOT` resolves to ($CAROOT if set, else the macOS or XDG

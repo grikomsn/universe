@@ -3,8 +3,9 @@
 set -euo pipefail
 
 # globals.sh - idempotent cross-platform language-toolchain globals, read from
-# the Brewfile's `npm`, `go`, and `uv` entries. Unlike `brew bundle`, this
-# also upgrades already-installed globals and runs on Linux.
+# the Brewfile's `npm`, `go`, and `uv` entries, plus the Bunfile, Composerfile,
+# Ghfile, and pecl extensions. Unlike `brew bundle`, this also upgrades
+# already-installed globals and runs on Linux.
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -79,6 +80,42 @@ if command -v go >/dev/null; then
   done < <(entries go)
 else
   echo "go not found; skipping go tools" >&2
+fi
+
+# --- php: pecl extensions + composer globals (Composerfile) ---
+# Homebrew's php@8.5 is keg-only, and `composer` depends on the newer core php
+# (8.6, which pcov 1.0.12 can't build against); put 8.5 first so php, pecl and
+# composer (an `env php` script) all use it. Keep in sync with the Brewfile's
+# php@ entry and the shell profiles.
+brew_prefix="${HOMEBREW_PREFIX:-/opt/homebrew}"
+brew_php_bin="$brew_prefix/opt/php@8.5/bin"
+[[ -x "$brew_php_bin/php" ]] && PATH="$brew_php_bin:$PATH"
+
+# Homebrew only: Fedora ships these as php-pecl-* packages (Linuxfile), and
+# pecl there would need root. pcov: fast coverage driver for Pest/PHPUnit.
+pecl_extensions=(pcov)
+pecl_install() {
+  # Homebrew's PHP headers include pcre2.h without adding its include path.
+  printf '\n' | CPPFLAGS="-I$brew_prefix/opt/pcre2/include" pecl install "$1"
+}
+if [[ -x "$brew_php_bin/pecl" ]]; then
+  for extension in "${pecl_extensions[@]}"; do
+    if php -r "exit(extension_loaded('$extension') ? 0 : 1);"; then
+      echo "== pecl $extension (already loaded)"
+    else
+      run_step "pecl $extension" pecl_install "$extension"
+    fi
+  done
+fi
+
+if command -v composer >/dev/null; then
+  composer_pkgs=()
+  while IFS= read -r pkg; do
+    composer_pkgs+=("$pkg")
+  done < <(grep -vE '^[[:space:]]*(#|$)' "$script_dir/../Composerfile")
+  run_step "composer globals" composer global require --no-interaction "${composer_pkgs[@]}"
+else
+  echo "composer not found; skipping composer globals" >&2
 fi
 
 # --- uv tools ---

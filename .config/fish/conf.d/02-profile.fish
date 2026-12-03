@@ -17,6 +17,14 @@ if test -d /Applications/ChatWise.app
     fish_add_path $CHATWISE_INSTALL
 end
 
+# composer globals (COMPOSER_HOME defaults to ~/.composer on macOS and
+# ~/.config/composer on Linux)
+for composer_bin in $HOME/.composer/vendor/bin $HOME/.config/composer/vendor/bin
+    if test -d $composer_bin
+        fish_add_path $composer_bin
+    end
+end
+
 # deno
 if test -d $HOME/.deno
     set -gx DENO_INSTALL $HOME/.deno
@@ -99,6 +107,16 @@ end
 if status is-login; and test -f $HOME/.orbstack/shell/init2.fish
     # @fish-lsp-disable-next-line 1004
     source $HOME/.orbstack/shell/init2.fish 2>/dev/null || :
+end
+
+# php: Homebrew's php@8.5 is keg-only, and `composer` depends on the newer core
+# php; put 8.5 first so php, pecl and composer (an `env php` script) use it.
+# fish_user_paths entries added later win, and every fish_add_path rebuilds
+# PATH with them in front, so this lands ahead of 01-brew.fish's
+# $HOMEBREW_PREFIX/bin (even after `brew shellenv`). Keep in sync with the
+# Brewfile.
+if set -q HOMEBREW_PREFIX; and test -d $HOMEBREW_PREFIX/opt/php@8.5/bin
+    fish_add_path $HOMEBREW_PREFIX/opt/php@8.5/bin $HOMEBREW_PREFIX/opt/php@8.5/sbin
 end
 
 # pnpm

@@ -1,0 +1,6 @@
+# composer global package manifest. brew bundle cannot express composer globals,
+# so they live here instead; one package per line, lines starting with # are
+# comments. Consumed by scripts/globals.sh on macOS and Linux.
+
+# Laravel app scaffolder (`laravel new`)
+laravel/installer

@@ -67,6 +67,17 @@ mkcert
 neovim
 # Universal document converter
 pandoc
+# PHP CLI + the extensions Laravel needs, pcov for coverage, and Composer
+#   (Brewfile: php@8.5 + composer; pecl builds are macOS-only in globals.sh)
+php-cli
+php-bcmath
+php-intl
+php-mbstring
+php-mysqlnd
+php-xml
+php-pecl-pcov
+php-pecl-zip
+composer
 # Python 3 runtime (node-gyp and misc scripting)
 python3
 # Line-oriented search tool (Rust)

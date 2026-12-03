@@ -60,7 +60,17 @@ if [ -n "${HOMEBREW_PREFIX:-}" ]; then
   path_prepend "$HOMEBREW_PREFIX/sbin"
   path_prepend "$HOMEBREW_PREFIX/opt/curl/bin"
   path_prepend "$HOMEBREW_PREFIX/opt/dotnet/libexec"
+  # Keg-only php@8.5 ahead of the newer core php that composer depends on, so
+  # php, pecl and composer (an `env php` script) use it. Keep in sync with the
+  # Brewfile; .zprofile re-applies this after `brew shellenv`.
+  path_prepend "$HOMEBREW_PREFIX/opt/php@8.5/bin"
+  path_prepend "$HOMEBREW_PREFIX/opt/php@8.5/sbin"
 fi
+
+# composer globals (COMPOSER_HOME defaults to ~/.composer on macOS and
+# ~/.config/composer on Linux)
+path_prepend "$HOME/.composer/vendor/bin"
+path_prepend "$HOME/.config/composer/vendor/bin"
 
 if [ -d "$HOME/.antigravity/antigravity/bin" ]; then
   export ANTIGRAVITY_INSTALL="$HOME/.antigravity"

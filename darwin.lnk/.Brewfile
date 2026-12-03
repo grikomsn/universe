@@ -28,6 +28,8 @@ brew "cloudflared"
 brew "cmake"
 # Dependency manager for Cocoa projects
 brew "cocoapods"
+# Dependency Manager for PHP
+brew "composer"
 # Get a file from an HTTP, HTTPS or FTP server
 brew "curl"
 # Like neofetch, but much faster because written mostly in C
@@ -100,6 +102,9 @@ brew "openssh"
 brew "openssl@3"
 # Swiss-army knife of markup format conversion
 brew "pandoc"
+# General-purpose scripting language (keg-only; shell profiles put it ahead of
+# the newer core php that composer depends on, which pcov can't build against)
+brew "php@8.5"
 # Pinentry for GPG on Mac
 brew "pinentry-mac"
 # Write once, build anywhere Lua-based build system
