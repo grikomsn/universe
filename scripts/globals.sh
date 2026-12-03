@@ -4,8 +4,8 @@ set -euo pipefail
 
 # globals.sh - idempotent cross-platform language-toolchain globals, read from
 # the Brewfile's `npm`, `go`, and `uv` entries, plus the Bunfile, Composerfile,
-# Ghfile, and pecl extensions. Unlike `brew bundle`, this also upgrades
-# already-installed globals and runs on Linux.
+# Ghfile, pecl extensions, and fvm on Linux. Unlike `brew bundle`, this also
+# upgrades already-installed globals and runs on Linux.
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -116,6 +116,40 @@ if command -v composer >/dev/null; then
   run_step "composer globals" composer global require --no-interaction "${composer_pkgs[@]}"
 else
   echo "composer not found; skipping composer globals" >&2
+fi
+
+# --- fvm (Linux; macOS gets it from the Brewfile) ---
+# Fedora doesn't package fvm, so install the pinned release binary into
+# ~/.local/bin (already on PATH). Bump the version and every hash together;
+# hashes are the release assets' sha256 digests on GitHub.
+fvm_version="4.3.2"
+install_fvm() {
+  local arch sha asset tmp status
+  case "$(uname -m)" in
+  x86_64) arch=x64 sha=17dfced05f5b0cb32398dadd0691acc2bc458e8c4b0045a781cd5aa6c85f6ecb ;;
+  aarch64) arch=arm64 sha=df05c7682eeac21b08939e7be131687dc3d54fd5575b5e4bca931717ddeb0a01 ;;
+  *)
+    echo "no fvm build for $(uname -m)" >&2
+    return 1
+    ;;
+  esac
+  asset="fvm-$fvm_version-linux-$arch.tar.gz"
+  tmp="$(mktemp -d)"
+  curl -fsSL -o "$tmp/$asset" "https://github.com/btwld/fvm/releases/download/$fvm_version/$asset" &&
+    echo "$sha  $tmp/$asset" | sha256sum -c --quiet &&
+    tar xzf "$tmp/$asset" -C "$tmp" &&
+    mkdir -p "$HOME/.local/bin" &&
+    install -m 755 "$tmp/fvm/fvm" "$HOME/.local/bin/fvm"
+  status=$?
+  rm -rf "$tmp"
+  return "$status"
+}
+if [[ "$(uname -s)" == "Linux" ]]; then
+  if [[ "$(fvm --version 2>/dev/null)" == "$fvm_version" ]]; then
+    echo "== fvm $fvm_version (already installed)"
+  else
+    run_step "fvm $fvm_version" install_fvm
+  fi
 fi
 
 # --- uv tools ---

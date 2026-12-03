@@ -27,6 +27,9 @@ fd-find
 ffmpeg-free
 # Command-line fuzzy finder (fish key bindings in conf.d/fzf.fish)
 fzf
+# Manage Flutter SDK versions per project (not in Fedora repos; scripts/globals.sh
+#   installs the pinned release binary into ~/.local/bin)
+# fvm
 # Quickly rewrite git repository history
 git-filter-repo
 # Git extension for versioning large files (gitconfig requires the lfs filter)
