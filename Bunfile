@@ -6,3 +6,5 @@
 @earendil-works/pi-coding-agent
 # git.cafe CLI (`cafe`); then `cafe auth login` and `cafe auth http setup`
 @gitcafe/cli
+# Executor MCP host CLI (`executor`); native binary ships as an optional dep
+executor
