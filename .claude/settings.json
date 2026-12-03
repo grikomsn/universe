@@ -20,7 +20,7 @@
     ]
   },
   "inputNeededNotifEnabled": true,
-  "model": "claude-fable-5-2[1m]",
+  "model": "opus[1m]",
   "modelSettings": {
     "claude-fable-5-2": {
       "effortLevel": "high"
