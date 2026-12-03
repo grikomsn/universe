@@ -117,6 +117,17 @@ export FVM_CACHE_PATH="$HOME/.fvm"
 path_prepend "$FVM_CACHE_PATH/default/bin"
 path_prepend "$HOME/.pub-cache/bin"
 
+# flutter web: without Google Chrome, use the newest Chrome for Testing that
+# `agent-browser install` downloaded (same lookup as 02-profile.fish)
+# `find`, not a glob: zsh also sources this file, and errors on unmatched globs.
+if [ -z "${CHROME_EXECUTABLE:-}" ] && [ -d "$HOME/.agent-browser/browsers" ] && [ ! -d "/Applications/Google Chrome.app" ] && ! command -v google-chrome >/dev/null 2>&1; then
+  chrome_executable="$(find "$HOME/.agent-browser/browsers" -mindepth 2 -maxdepth 5 -type f \( -path '*/chrome-*/chrome' -o -path '*/chrome-*/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' \) 2>/dev/null | sort -V | tail -n 1)"
+  if [ -n "$chrome_executable" ]; then
+    export CHROME_EXECUTABLE="$chrome_executable"
+  fi
+  unset chrome_executable
+fi
+
 path_prepend "/Applications/Ghostty.app/Contents/MacOS"
 
 export GOPATH="$HOME/.go"

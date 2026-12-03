@@ -65,6 +65,15 @@ if test -d $HOME/.pub-cache/bin
     fish_add_path $HOME/.pub-cache/bin
 end
 
+# flutter web: without Google Chrome, use the newest Chrome for Testing that
+# `agent-browser install` downloaded (same lookup as .profile)
+if not set -q CHROME_EXECUTABLE; and not test -d "/Applications/Google Chrome.app"; and not type -q google-chrome
+    set -l chromes $HOME/.agent-browser/browsers/chrome-*/{chrome,"Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"}
+    if set -q chromes[1]
+        set -gx CHROME_EXECUTABLE (printf '%s\n' $chromes | sort -V | tail -n 1)
+    end
+end
+
 # ghostty
 if test -d /Applications/Ghostty.app/Contents/MacOS
     fish_add_path /Applications/Ghostty.app/Contents/MacOS
