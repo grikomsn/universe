@@ -110,9 +110,11 @@ if [ -n "${FNM_PATH:-}" ]; then
   path_prepend "$FNM_PATH"
 fi
 
-# fvm: `fvm global <version>` links ~/fvm/default (flutter, dart); `dart pub
-# global activate` tools land in ~/.pub-cache/bin
-path_prepend "$HOME/fvm/default/bin"
+# fvm: keep its cache (versions, git mirror, global link) in ~/.fvm instead of
+# ~/fvm. `fvm global <version>` links ~/.fvm/default (flutter, dart); `dart
+# pub global activate` tools land in ~/.pub-cache/bin
+export FVM_CACHE_PATH="$HOME/.fvm"
+path_prepend "$FVM_CACHE_PATH/default/bin"
 path_prepend "$HOME/.pub-cache/bin"
 
 path_prepend "/Applications/Ghostty.app/Contents/MacOS"

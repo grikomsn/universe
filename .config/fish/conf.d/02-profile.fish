@@ -54,10 +54,12 @@ if status is-interactive; and type -q fnm
     fnm env --use-on-cd | source
 end
 
-# fvm: `fvm global <version>` links ~/fvm/default (flutter, dart); `dart pub
-# global activate` tools land in ~/.pub-cache/bin
-if test -d $HOME/fvm/default/bin
-    fish_add_path $HOME/fvm/default/bin
+# fvm: keep its cache (versions, git mirror, global link) in ~/.fvm instead of
+# ~/fvm. `fvm global <version>` links ~/.fvm/default (flutter, dart); `dart
+# pub global activate` tools land in ~/.pub-cache/bin
+set -gx FVM_CACHE_PATH $HOME/.fvm
+if test -d $FVM_CACHE_PATH/default/bin
+    fish_add_path $FVM_CACHE_PATH/default/bin
 end
 if test -d $HOME/.pub-cache/bin
     fish_add_path $HOME/.pub-cache/bin
