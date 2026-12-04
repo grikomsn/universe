@@ -50,8 +50,11 @@ for target in "${targets[@]}"; do
       find "$mem" -maxdepth 1 -type f -exec mv -n {} "$dst/" \;
       rmdir "$mem"
       ln -s "$dst" "$mem"
+    elif diff -rq "$mem" "$dst" >/dev/null 2>&1; then
+      rm -rf "$mem"
+      ln -s "$dst" "$mem"
     else
-      echo "conflict: $mem and $dst both hold files; not merged" >&2
+      echo "conflict: $mem and $dst differ; not merged" >&2
     fi
   done
 done
