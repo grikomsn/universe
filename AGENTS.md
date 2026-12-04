@@ -15,6 +15,7 @@ bash scripts/vscode-sync.sh   # sync extensions
 bash scripts/vscode-bisect.sh # check drift
 bash scripts/skills-restore.sh # restore skills from .agents/.skill-lock.json
 bash scripts/skills-link.sh   # link personal skills into extra Claude profiles (~/.claude_*/skills)
+bash scripts/claude-memory-sync.sh # sync Claude auto-memories across ~/.claude and ~/.claude_*/ (canonical: ~/.claude/memories)
 bash scripts/completions.sh   # regenerate gitignored fish completions
 bash scripts/unstable/headless-x11.sh register|deregister|status # virtual X11 display (Xvfb + openbox) on headless Linux
 bash scripts/prized-t3.sh up|attach|detach|status|down NAME # Prized box as a linked T3 env here + on fleet main machines (via rex)
