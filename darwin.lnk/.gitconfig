@@ -23,6 +23,10 @@ useHttpPath = true
 helper =
 helper = !/opt/homebrew/bin/gh auth git-credential
 
+[credential "https://gitlab.com"]
+helper =
+helper = !/opt/homebrew/bin/glab auth git-credential
+
 # Last, so ~/.gitconfig-private (machine-local settings) overrides the above.
 [include]
 path = ~/.gitconfig-private
