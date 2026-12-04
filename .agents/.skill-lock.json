@@ -18,23 +18,25 @@
   ],
   "skills": {
     "agent-browser": {
+      "commit": "90266338233d36efad9d037c989d7e70e67cb321",
       "installedAt": "2026-10-31T04:43:24.944Z",
       "pluginName": "agent-browser",
-      "skillFolderHash": "29ba9c12789b1c54ab76ad40e2472e646d141b85",
+      "skillFolderHash": "d75a393c9a371295c6d6be46c34938e76ef21184",
       "skillPath": "skills/agent-browser/SKILL.md",
       "source": "vercel-labs/agent-browser",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-browser.git",
-      "updatedAt": "2026-11-03T07:50:48.863Z"
+      "updatedAt": "2026-12-04T03:40:56.419Z"
     },
     "agent-desktop": {
+      "commit": "18d98d93b7dd141ed191b2cd43f1f3487a80230e",
       "installedAt": "2026-10-31T04:43:30.864Z",
-      "skillFolderHash": "c2bba5cd6a974b6a4d5b3cde7bf7028d15fc4749",
+      "skillFolderHash": "ce703da2cd7b4a83054ee631d26528ae8bb8a29b",
       "skillPath": "skills/agent-desktop/SKILL.md",
       "source": "vercel-labs/agent-desktop",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-desktop.git",
-      "updatedAt": "2026-11-03T07:51:02.953Z"
+      "updatedAt": "2026-12-04T03:41:04.003Z"
     },
     "asd-ste100": {
       "commit": "c5026c9e262e62bf8c500a46a195a92b2469765f",
@@ -44,27 +46,30 @@
       "source": "danyuchn/asd-ste100-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/danyuchn/asd-ste100-skill.git",
-      "updatedAt": "2026-12-04T03:31:30.453Z"
+      "updatedAt": "2026-12-04T03:41:06.356Z"
     },
     "gh-stack": {
+      "commit": "80b6d6e910cc1b7eaa26b961d7721ade21084fed",
       "installedAt": "2026-04-13T20:02:01.461Z",
       "skillFolderHash": "1f58c48379bc9fcab68e8a37cb41aad3ad937419",
       "skillPath": "skills/gh-stack/SKILL.md",
       "source": "github/gh-stack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/github/gh-stack.git",
-      "updatedAt": "2026-11-03T07:50:41.102Z"
+      "updatedAt": "2026-12-04T03:41:08.744Z"
     },
     "git-hunk": {
+      "commit": "2d00a577cc1a7946737e36b318923639facd25b3",
       "installedAt": "2026-09-12T18:26:01.198Z",
       "skillFolderHash": "2d00a577cc1a7946737e36b318923639facd25b3",
       "skillPath": "SKILL.md",
       "source": "nexxeln/git-hunk",
       "sourceType": "github",
       "sourceUrl": "https://github.com/nexxeln/git-hunk.git",
-      "updatedAt": "2026-11-03T07:50:45.626Z"
+      "updatedAt": "2026-12-04T03:41:10.752Z"
     },
     "grilling": {
+      "commit": "58af1d77d729302e277e034758973e42561a63f8",
       "installedAt": "2026-09-12T05:33:47.562Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "f551b6e0d219fdda0b6abf277f8f915b3127d1e9",
@@ -72,16 +77,17 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-11-03T07:50:44.156Z"
+      "updatedAt": "2026-12-04T03:41:12.532Z"
     },
     "parallel-web-search": {
+      "commit": "9cd7a419841c065fbe2c12d2be6cf8a641f01c4f",
       "installedAt": "2026-07-06T13:46:42.600Z",
       "skillFolderHash": "4242cafa5f53e3af0cd8be23522cce2112b72ac4",
       "skillPath": "skills/parallel-web-search/SKILL.md",
       "source": "parallel-web/parallel-agent-skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/parallel-web/parallel-agent-skills.git",
-      "updatedAt": "2026-11-03T07:50:42.652Z"
+      "updatedAt": "2026-12-04T03:41:14.572Z"
     }
   },
   "version": 3
