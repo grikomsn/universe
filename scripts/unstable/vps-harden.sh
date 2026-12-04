@@ -118,11 +118,11 @@ require_sudo() {
 }
 
 zone_has_service() {
-  sudo firewall-cmd --zone="$zone" --list-services 2>/dev/null | tr ' ' '\n' | grep -Fxq "$1"
+  grep -Fxq "$1" < <(sudo firewall-cmd --zone="$zone" --list-services 2>/dev/null | tr ' ' '\n')
 }
 
 zone_has_icmp_block() {
-  sudo firewall-cmd --zone="$zone" --list-icmp-blocks 2>/dev/null | tr ' ' '\n' | grep -Fxq "$1"
+  grep -Fxq "$1" < <(sudo firewall-cmd --zone="$zone" --list-icmp-blocks 2>/dev/null | tr ' ' '\n')
 }
 
 zone_masquerade() {

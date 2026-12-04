@@ -36,7 +36,7 @@ Linux)
       exit 1
     fi
     for package in "${packages[@]}"; do
-      if ! dnf -q repoquery "$package" 2>/dev/null | grep -q .; then
+      if ! grep -q . < <(dnf -q repoquery "$package" 2>/dev/null); then
         echo "skipped (not in repos): $package" >&2
       fi
     done

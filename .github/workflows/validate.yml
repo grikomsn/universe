@@ -13,15 +13,21 @@ jobs:
   dotfiles:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
 
       # fish 4.x from the upstream PPA: Ubuntu's fish 3.x fish_indent formats
       # differently from the fish the repo is edited with.
+      # add-apt-repository queries the Launchpad API, which intermittently
+      # drops connections (IncompleteRead); retry before giving up.
       - name: Install shell tooling
         run: |
-          sudo add-apt-repository --yes ppa:fish-shell/release-4
+          for attempt in 1 2 3 4 5; do
+            sudo add-apt-repository --yes ppa:fish-shell/release-4 && break
+            if ((attempt == 5)); then exit 1; fi
+            sleep $((attempt * 5))
+          done
           sudo apt-get update
           sudo apt-get install --yes fish shellcheck shfmt
 

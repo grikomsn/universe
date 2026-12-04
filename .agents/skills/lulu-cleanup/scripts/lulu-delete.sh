@@ -35,7 +35,7 @@ cmd_window() {
         | if $i == null then empty else (.[$i+1:] | map(select(.n=="Show..."))[0].r // empty) end')"
     [[ -n "$show" ]] || {
       echo "no LuLu menu-bar item with Rules > Show... to open the Rules window" >&2
-      if plutil -extract noIconMode raw /Library/Objective-See/LuLu/preferences.plist 2>/dev/null | grep -qx true; then
+      if grep -qx true < <(plutil -extract noIconMode raw /Library/Objective-See/LuLu/preferences.plist 2>/dev/null); then
         echo "LuLu runs with noIconMode on (no menu-bar icon); ask the user to open the Rules window" >&2
       fi
       exit 5

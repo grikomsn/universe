@@ -86,7 +86,7 @@ pkill -u "$old_user" 2>/dev/null || true
 sleep 2
 pkill -9 -u "$old_user" 2>/dev/null || true
 sleep 1
-if ps -u "$old_user" --no-headers | grep -q .; then
+if grep -q . < <(ps -u "$old_user" --no-headers); then
   echo "Processes still running; refusing to continue:" >&2
   ps -u "$old_user" --no-headers >&2
   exit 1

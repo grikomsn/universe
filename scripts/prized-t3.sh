@@ -191,7 +191,7 @@ port_in_use() {
   if command -v lsof >/dev/null 2>&1; then
     lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
   else
-    ss -Htln "sport = :$1" 2>/dev/null | grep -q .
+    grep -q . < <(ss -Htln "sport = :$1" 2>/dev/null)
   fi
 }
 

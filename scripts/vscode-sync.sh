@@ -36,7 +36,7 @@ sync_editor() {
   done <<<"$installed_data"
 
   for extension in "${EXTENSIONS[@]}"; do
-    if ! printf '%s\n' "${installed_extensions[@]}" | grep -Fqx -- "$extension"; then
+    if ! grep -Fqx -- "$extension" < <(printf '%s\n' "${installed_extensions[@]}"); then
       if ! "$editor" --install-extension "$extension"; then
         FAILED_EXTENSION_OPERATIONS+=("$editor install $extension")
       fi
@@ -44,7 +44,7 @@ sync_editor() {
   done
 
   for extension in "${installed_extensions[@]}"; do
-    if ! printf '%s\n' "${EXTENSIONS[@]}" | grep -Fqx -- "$extension"; then
+    if ! grep -Fqx -- "$extension" < <(printf '%s\n' "${EXTENSIONS[@]}"); then
       if ! "$editor" --uninstall-extension "$extension"; then
         FAILED_EXTENSION_OPERATIONS+=("$editor uninstall $extension")
       fi

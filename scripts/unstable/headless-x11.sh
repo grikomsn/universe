@@ -132,7 +132,7 @@ display_ready() {
   (
     # shellcheck source=/dev/null
     set -a && . "$env_file" && set +a
-    xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null | grep -q 'window id'
+    grep -q 'window id' < <(xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null)
   )
 }
 
