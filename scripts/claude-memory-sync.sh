@@ -68,6 +68,9 @@ for target in "${targets[@]}"; do
     if [[ -L "$memdir" ]]; then
       continue
     fi
+    if [[ -d "$memdir" ]] && [[ -z "$(find "$memdir" -maxdepth 1 -type f -print -quit)" ]]; then
+      rmdir "$memdir"
+    fi
     if [[ -e "$memdir" ]]; then
       echo "conflict: $memdir exists and is not a link" >&2
       continue
