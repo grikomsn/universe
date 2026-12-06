@@ -28,10 +28,14 @@ brew "cloudflared"
 brew "cmake"
 # Dependency manager for Cocoa projects
 brew "cocoapods"
-# Dependency Manager for PHP
-brew "composer"
 # Get a file from an HTTP, HTTPS or FTP server
 brew "curl"
+# TIFF library and utilities
+brew "libtiff"
+# Postgres C API library
+brew "libpq", link: true
+# Dependency Manager for PHP
+brew "composer"
 # Like neofetch, but much faster because written mostly in C
 brew "fastfetch"
 # Simple, fast and user-friendly alternative to find
@@ -48,8 +52,6 @@ brew "fnm"
 brew "fvm"
 # Command-line fuzzy finder written in Go
 brew "fzf"
-# TIFF library and utilities
-brew "libtiff"
 # GitHub command-line tool
 brew "gh"
 # Multi-platform software reverse engineering framework
@@ -82,8 +84,6 @@ brew "innoextract"
 brew "jq"
 # Simple terminal UI for git commands
 brew "lazygit"
-# Postgres C API library
-brew "libpq", link: true
 # Securely transfers data between computers
 brew "magic-wormhole"
 # Mac App Store command-line interface
@@ -102,14 +102,12 @@ brew "openssh"
 brew "openssl@3"
 # Swiss-army knife of markup format conversion
 brew "pandoc"
-# General-purpose scripting language (keg-only; shell profiles put it ahead of
-# the newer core php that composer depends on, which pcov can't build against)
+# General-purpose scripting language
 brew "php@8.5"
 # Pinentry for GPG on Mac
 brew "pinentry-mac"
 # Write once, build anywhere Lua-based build system
 brew "premake"
-# Interpreted, interactive, object-oriented programming language
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Static analysis and lint tool, for (ba)sh scripts
@@ -128,6 +126,8 @@ brew "tmux"
 brew "tree"
 # Command-line tool for sharing terminal over the web
 brew "ttyd"
+# Your CLI home video recorder
+brew "vhs"
 # Internet file retriever
 brew "wget"
 # Generate your Xcode project from a spec file and your folder structure
@@ -182,6 +182,8 @@ cask "font-sf-mono-for-powerline"
 cask "fork"
 # Cross-platform Git credential storage for multiple hosting providers
 cask "git-credential-manager"
+# Web browser
+cask "google-chrome"
 # Tools to protect your files
 cask "gpg-suite-no-mail"
 # Local voice dictation
@@ -214,8 +216,6 @@ cask "opal-composer"
 cask "openlogi"
 # Replacement for Docker Desktop
 cask "orbstack"
-# Desktop virtualization software
-cask "parallels"
 # HTTP debugging proxy
 cask "proxyman"
 # Companion app for Flipper Zero devices
@@ -306,12 +306,12 @@ vscode "github.codespaces"
 vscode "github.github-vscode-theme"
 vscode "github.remotehub"
 vscode "github.vscode-github-actions"
-vscode "github.vscode-pull-request-github"
 vscode "golang.go"
 vscode "graphql.vscode-graphql"
 vscode "graphql.vscode-graphql-syntax"
 vscode "grikomsn.ampersand-bridge-copilot-chat"
 vscode "grikomsn.inco-copilot-chat"
+vscode "grikomsn.vultr-copilot-chat"
 vscode "grikomsn.wayfindr-theme"
 vscode "jock.svg"
 vscode "llvm-vs-code-extensions.lldb-dap"
@@ -376,3 +376,13 @@ vscode "zengxingxin.sort-js-object-keys"
 go "golang.org/x/tools/cmd/goimports"
 go "golang.org/x/tools/gopls"
 go "honnef.co/go/tools/cmd/staticcheck"
+npm "agent-browser"
+npm "agent-desktop"
+npm "corepack"
+npm "fish-lsp"
+npm "neovim"
+npm "prettier"
+npm "serve"
+npm "tsx"
+npm "turbo"
+npm "vercel"
