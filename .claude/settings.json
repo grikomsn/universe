@@ -20,9 +20,12 @@
     ]
   },
   "inputNeededNotifEnabled": true,
-  "model": "opus[1m]",
+  "model": "opus",
   "modelSettings": {
     "claude-fable-5-2": {
+      "effortLevel": "high"
+    },
+    "claude-haiku-5-5": {
       "effortLevel": "high"
     },
     "claude-opus-5-5": {
