@@ -57,11 +57,20 @@ for key in FLAGS:
         if key in src and key not in ps:
             ps[key] = src[key]
 
-for key in MAPS + ["githubRepoPaths"]:
+for key in MAPS:
     for src in sources:
         v = src.get(key)
         if isinstance(v, dict):
             ps[key] = {**v, **ps.get(key, {})}
+
+# Only carry over repo paths and projects that still exist on this machine, so
+# entries pruned by claude-json-clean.py don't come back from another profile.
+repos = ps.setdefault("githubRepoPaths", {})
+for src in sources:
+    for repo, paths in src.get("githubRepoPaths", {}).items():
+        for p in paths:
+            if os.path.isdir(p) and p not in repos.get(repo, []):
+                repos.setdefault(repo, []).append(p)
 
 for key in SCALARS:
     for src in sources:
@@ -71,6 +80,8 @@ for key in SCALARS:
 projects = ps.get("projects", {})
 for src in sources:
     for path, pd in src.get("projects", {}).items():
+        if path not in projects and not path.startswith("ssh:") and not os.path.isdir(path):
+            continue
         entry = projects.setdefault(path, {})
         for field in PROJECT_FIELDS:
             if field in pd and field not in entry:
