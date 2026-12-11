@@ -3,6 +3,9 @@ tap "anomalyco/tap"
 tap "ardia-browser/tap"
 tap "atlassian/acli"
 tap "incoai/tap"
+tap "kaeden/tap", "https://knot.kaeden.codes/did:plc:xwnxs2mxmlhsucsvgaavxdgv/", trusted: true
+tap "mattt/tap"
+tap "morajabi/tap"
 tap "supabase/tap"
 tap "tw93/tap", trusted: { formulae: ["mole"] }
 tap "yarlson/lnk"
@@ -92,8 +95,6 @@ brew "mas"
 brew "mergiraf"
 # Simple tool to make locally trusted development certificates
 brew "mkcert"
-# Deep clean and optimize your Mac
-brew "mole"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # OpenBSD freely-licensed SSH connectivity tools
@@ -138,16 +139,18 @@ brew "zsh"
 brew "atlassian/acli/acli", trusted: true
 # Local inference engine for Apple silicon, built around the model
 brew "incoai/tap/splash", trusted: true
+# Exclude folders from Spotlight indexing on macOS
+brew "mattt/tap/mdexclude", trusted: true
 # Supabase CLI
 brew "supabase/tap/supabase", trusted: true
 # Git-native dotfiles management that doesn't suck
 brew "yarlson/lnk/lnk", trusted: true
+# Keep AirPods in 48 kHz Stereo HFP with instant mic switching
+cask "kaeden/tap/airband"
 # AirPods companion app
 cask "airbuddy"
 # Web browser with Arc's sidebar and Dia's polish
 cask "ardia-browser/tap/ardia", trusted: true
-# Tool to flash OS images to SD cards & USB drives
-cask "balenaetcher"
 # Display management tool
 cask "betterdisplay"
 # Open source desktop password manager with encrypted vault and autofilling
@@ -166,6 +169,8 @@ cask "cyberduck"
 cask "dbngin"
 # Voice and text chat software
 cask "discord"
+# Tool to flash OS images to SD cards & USB drives
+cask "etcher"
 # Neo-grotesque sans serif typeface for Latin and Cyrillic
 cask "font-geist"
 # Monospaced typeface for Latin and Cyrillic
@@ -216,6 +221,8 @@ cask "opal-composer"
 cask "openlogi"
 # Replacement for Docker Desktop
 cask "orbstack"
+# Menu bar app to inspect and safely free disk space used by dev tools
+cask "morajabi/tap/poo-app", trusted: true
 # HTTP debugging proxy
 cask "proxyman"
 # Companion app for Flipper Zero devices
@@ -258,13 +265,11 @@ mas "DaisyDisk", id: 411643860
 mas "Developer", id: 640199958
 mas "Entity Pro", id: 1503988785
 mas "Equinox", id: 1591510203
-mas "Harvest", id: 506189836
 mas "Lungo", id: 1263070803
 mas "Monodraw", id: 920404675
 mas "NextDNS", id: 1464122853
 mas "Noir", id: 1592917505
 mas "Pixelmator Pro", id: 1289583905
-mas "Prime Video", id: 545519333
 mas "Refined GitHub", id: 1519867270
 mas "Telegram", id: 747648890
 mas "TestFlight", id: 899247664
@@ -360,6 +365,7 @@ vscode "styled-components.vscode-styled-components"
 vscode "swiftlang.swift-vscode"
 vscode "tailscale.vscode-tailscale"
 vscode "tamasfe.even-better-toml"
+vscode "teabyii.ayu"
 vscode "tldraw-org.tldraw-vscode"
 vscode "tomoki1207.pdf"
 vscode "unifiedjs.vscode-mdx"
@@ -376,13 +382,3 @@ vscode "zengxingxin.sort-js-object-keys"
 go "golang.org/x/tools/cmd/goimports"
 go "golang.org/x/tools/gopls"
 go "honnef.co/go/tools/cmd/staticcheck"
-npm "agent-browser"
-npm "agent-desktop"
-npm "corepack"
-npm "fish-lsp"
-npm "neovim"
-npm "prettier"
-npm "serve"
-npm "tsx"
-npm "turbo"
-npm "vercel"

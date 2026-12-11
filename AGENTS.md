@@ -19,6 +19,7 @@ bash scripts/claude-memory-sync.sh # sync Claude auto-memories across ~/.claude 
 python3 scripts/claude-memory-sync-peers.py [--dry-run] # two-way sync of that store with fleet peers over rex (3-way merge, backups in ~/.cache/claude-memory-sync)
 python3 scripts/claude-json-clean.py [--apply] # prune dead projects/worktree sessions/repo paths/bridge placeholders from ~/.claude*/.claude.json (dry run by default)
 bash scripts/completions.sh   # regenerate gitignored fish completions
+bash scripts/spotlight-exclude.sh [PATH...] # exclude noisy folders from Spotlight via mdexclude (installs it if missing)
 bash scripts/unstable/headless-x11.sh register|deregister|status # virtual X11 display (Xvfb + openbox) on headless Linux
 bash scripts/prized-t3.sh up|attach|detach|status|down NAME # Prized box as a linked T3 env here + on fleet main machines (via rex)
 t3 workflow start prized-box --key NAME --input '{"name":"NAME"}' # same, as a durable T3 workflow (.t3/workflows)
