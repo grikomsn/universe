@@ -21,6 +21,7 @@ python3 scripts/claude-json-clean.py [--apply] # prune dead projects/worktree se
 bash scripts/completions.sh   # regenerate gitignored fish completions
 bash scripts/spotlight-exclude.sh [PATH...] # exclude noisy folders from Spotlight via mdexclude (installs it if missing)
 bash scripts/unstable/headless-x11.sh register|deregister|status # virtual X11 display (Xvfb + openbox) on headless Linux
+bash scripts/unstable/vnc-tailscale-only.sh register|deregister|status [--ssh] # allow VNC (and SSH) only from the tailnet: pf on macOS, firewalld on Linux
 bash scripts/prized-t3.sh up|attach|detach|status|down NAME # Prized box as a linked T3 env here + on fleet main machines (via rex)
 t3 workflow start prized-box --key NAME --input '{"name":"NAME"}' # same, as a durable T3 workflow (.t3/workflows)
 ```

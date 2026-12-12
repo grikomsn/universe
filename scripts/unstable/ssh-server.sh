@@ -9,16 +9,24 @@ if (($#)); then
 fi
 target_user="$(id -un)"
 public_key_file=""
+tailnet_password=0
+
+# Tailscale's address ranges, the same on every tailnet.
+tailnet4="100.64.0.0/10"
+tailnet6="fd7a:115c:a1e0::/48"
 
 usage() {
   cat <<'EOF'
 Usage:
   ssh-server.sh status [--user USER]
-  ssh-server.sh apply [--user USER] [--public-key PATH]
+  ssh-server.sh apply [--user USER] [--public-key PATH] [--tailnet-password]
   ssh-server.sh rollback [--user USER]
 
 Experimental key-only OpenSSH setup for Fedora Linux and macOS Remote Login.
 Run as the target user; the script invokes sudo for system changes.
+
+--tailnet-password still accepts passwords from Tailscale addresses, so only
+other networks need a key. Without it, every connection needs a key.
 EOF
 }
 
@@ -31,6 +39,10 @@ while (($#)); do
   --public-key)
     public_key_file="${2:?--public-key requires a value}"
     shift 2
+    ;;
+  --tailnet-password)
+    tailnet_password=1
+    shift
     ;;
   -h | --help)
     usage
@@ -132,8 +144,9 @@ native_service_state() {
 
 effective_value() {
   local key="$1"
-  sudo "$platform_sshd" -T -C "user=$target_user,host=$(hostname),addr=127.0.0.1" |
-    awk -v key="$key" '$1 == key {$1 = ""; sub(/^ /, ""); print; exit}'
+  local addr="${2:-127.0.0.1}"
+  sudo "$platform_sshd" -T -C "user=$target_user,host=$(hostname),addr=$addr" |
+    awk -v key="$key" 'tolower($1) == key {$1 = ""; sub(/^ /, ""); print; exit}'
 }
 
 status_policy() {
@@ -198,6 +211,17 @@ GSSAPIAuthentication no
 HostbasedAuthentication no
 AllowUsers $target_user
 EOF
+  if ((tailnet_password)); then
+    # "Match all" ends the block, so it can't swallow settings that follow.
+    cat >>"$temporary_config" <<EOF
+
+Match Address $tailnet4,$tailnet6
+  AuthenticationMethods any
+  PasswordAuthentication yes
+  KbdInteractiveAuthentication yes
+Match all
+EOF
+  fi
 
   sudo install -d -m 755 "$drop_in_dir"
   if sudo test -e "$drop_in_file" && ! sudo test -e "$created_marker" && ! sudo test -e "$backup_file"; then
@@ -230,6 +254,15 @@ gssapiauthentication no
 hostbasedauthentication no
 allowusers $target_user
 EOF
+  # One address from each range: 100.64.0.1 and fd7a:115c:a1e0::1.
+  local addr
+  expected=no
+  ((tailnet_password)) && expected=yes
+  for addr in "${tailnet4%.0/*}.1" "${tailnet6%/*}1"; do
+    actual="$(effective_value passwordauthentication "$addr")"
+    printf '%-32s expected=%-10s actual=%s\n' "password from $addr" "$expected" "$actual"
+    [[ "$actual" == "$expected" ]] || failures=1
+  done
   ((failures == 0))
 }
 
@@ -297,7 +330,7 @@ apply_policy() {
     restore_policy
     exit 1
   fi
-  echo "Key-only SSH policy applied. Test a second connection before closing this one."
+  echo "SSH policy applied. Test a second connection before closing this one."
 }
 
 rollback_policy() {
