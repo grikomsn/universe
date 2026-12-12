@@ -35,6 +35,18 @@
       "effortLevel": "high"
     }
   },
+  "skillOverrides": {
+    "agent-browser": "name-only",
+    "built-in-browser": "off",
+    "chrome-browser": "user-invocable-only",
+    "computer-use": "off",
+    "docs": "name-only",
+    "docx": "name-only",
+    "gh-stack": "name-only",
+    "pdf": "name-only",
+    "pptx": "name-only",
+    "xlsx": "name-only"
+  },
   "skipWorkflowUsageWarning": true,
   "switchModelsOnFlag": false,
   "theme": "auto",
