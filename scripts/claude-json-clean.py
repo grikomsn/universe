@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prune stale state from ~/.claude.json and every ~/.claude_*/.claude.json.
+"""Prune stale state from ~/.claude.json.
 
 Usage: claude-json-clean.py [--apply]   (default is a dry run)
 
@@ -28,11 +28,8 @@ stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
 
 
 def config_paths():
-    paths = [f"{home}/.claude.json"]
-    for entry in sorted(os.listdir(home)):
-        if entry.startswith(".claude_") and os.path.isdir(f"{home}/{entry}"):
-            paths.append(f"{home}/{entry}/.claude.json")
-    return [p for p in paths if os.path.isfile(p)]
+    path = f"{home}/.claude.json"
+    return [path] if os.path.isfile(path) else []
 
 
 def proc_start(pid):
