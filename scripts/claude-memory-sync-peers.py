@@ -2,8 +2,9 @@
 """Two-way sync of Claude auto-memories between this machine and its fleet peers.
 
 Each machine keeps one canonical store, ~/.claude/memories/<project>/, which
-claude-memory-sync.sh links into every profile (~/.claude, ~/.claude_*). This
-script syncs those stores across machines over rex (`rex cp` / `rex run`).
+claude-memory-sync.sh links into ~/.claude/projects/*/memory. This script syncs
+those stores across machines over rex (`rex cp` and `rex run`, both in a throwaway
+session the script creates on the peer and kills afterwards).
 
 Project dirs are named after absolute paths (/Users/me/x -> -Users-me-x), so
 projects are matched by their path relative to $HOME: -Users-me-x on macOS
@@ -17,7 +18,12 @@ lines; any other file keeps the newer copy and the older one is saved under
 either machine, is first copied to ~/.cache/claude-memory-sync/bak/<ts>/.
 
 Usage:
-  claude-memory-sync-peers.py [--dry-run] [--peer REX_NODE ...]
+  claude-memory-sync-peers.py [--dry-run] [--peer REX_NODE ...] [--first-sync]
+
+The merge base is stored per rex node name. If a peer has no base yet, the
+script stops (a sync without a base would bring back files deleted on either
+side); pass --first-sync to merge as a plain union anyway. After renaming a
+peer's rex host label, rename its directory under the state dir instead.
 
 Peers default to the main machines in fleet/fleet.toml that have a rex-node,
 minus this machine.
@@ -163,14 +169,29 @@ def rex(node, *args, timeout=120, check=True):
     return r
 
 
+SESSIONS = {}
+
+
+def rsession(node):
+    """A dedicated session on the peer: `rex run` needs one, and the peer may have none."""
+    if node not in SESSIONS:
+        r = rex(node, "new", f"claude-memory-sync-{TS}", "--json")
+        SESSIONS[node] = json.loads(r.stdout)["session_id"]
+    return SESSIONS[node]
+
+
 def rrun(node, cmd, log):
-    r = rex(node, "run", "--wait", "--focus=false", "--shell=none", "--", "/bin/bash", "-c",
+    r = rex(node, "run", "-s", rsession(node), "--wait", "--focus=false", "--shell=none", "--", "/bin/bash", "-c",
             f"{{ {cmd} ; }} > {log} 2>&1", timeout=600, check=False)
     return r.returncode
 
 
+def rcp(node, src, dst):
+    rex(node, "cp", "-s", rsession(node), src, dst)
+
+
 def rcat(node, remote, local):
-    rex(node, "cp", ":" + remote, local)
+    rcp(node, ":" + remote, local)
     with open(local) as f:
         return f.read()
 
@@ -192,12 +213,16 @@ def peers_from_fleet():
     return out
 
 
-def sync_peer(node, dry):
+def sync_peer(node, dry, first_sync=False):
     print(f"== peer {node}")
+    if not first_sync and not os.path.isdir(os.path.join(STATE, node, "base")):
+        known = sorted(os.listdir(STATE)) if os.path.isdir(STATE) else []
+        sys.exit(f"no merge base for {node} (known: {', '.join(known) or 'none'}); rename the matching "
+                 f"dir under {STATE} if the peer's rex label changed, or pass --first-sync")
     tmp = tempfile.mkdtemp(prefix="cms-")
     rt = f"/tmp/cms-{uuid.uuid4().hex[:12]}"
-    rex(node, "cp", os.path.abspath(__file__), f":{rt}-sync.py")
-    rex(node, "cp", LOCAL_SH, f":{rt}-local.sh")
+    rcp(node, os.path.abspath(__file__), f":{rt}-sync.py")
+    rcp(node, LOCAL_SH, f":{rt}-local.sh")
     try:
         pre = "" if dry else f"bash {rt}-local.sh && "
         rc = rrun(node, f"{pre}/usr/bin/env python3 {rt}-sync.py --export {rt}-export.tgz", f"{rt}-log")
@@ -206,7 +231,7 @@ def sync_peer(node, dry):
             print("  peer: " + log.strip().replace("\n", "\n  peer: "))
         if rc != 0:
             sys.exit(f"peer export failed ({rc})")
-        rex(node, "cp", f":{rt}-export.tgz", os.path.join(tmp, "export.tgz"))
+        rcp(node, f":{rt}-export.tgz", os.path.join(tmp, "export.tgz"))
         with tarfile.open(os.path.join(tmp, "export.tgz")) as t:
             t.extractall(os.path.join(tmp, "peer"), filter="data")
         with open(os.path.join(tmp, "peer/manifest.json")) as f:
@@ -262,7 +287,7 @@ def sync_peer(node, dry):
             with tarfile.open(atgz, "w:gz") as t:
                 for n in os.listdir(stage):
                     t.add(os.path.join(stage, n), n)
-            rex(node, "cp", atgz, f":{rt}-apply.tgz")
+            rcp(node, atgz, f":{rt}-apply.tgz")
             rc = rrun(node, f"/usr/bin/env python3 {rt}-sync.py --apply {rt}-apply.tgz && bash {rt}-local.sh",
                       f"{rt}-log")
             if rc != 0:
@@ -281,12 +306,16 @@ def sync_peer(node, dry):
     finally:
         rrun(node, f"rm -f {rt}-sync.py {rt}-local.sh {rt}-export.tgz {rt}-apply.tgz {rt}-log", "/dev/null")
         shutil.rmtree(tmp, ignore_errors=True)
+        sid = SESSIONS.pop(node, None)
+        if sid:
+            rex(node, "kill", sid, check=False)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--peer", action="append", help="rex node to sync with (repeatable)")
+    ap.add_argument("--first-sync", action="store_true", help="merge with a peer that has no base yet (plain union)")
     ap.add_argument("--export", help=argparse.SUPPRESS)
     ap.add_argument("--apply", help=argparse.SUPPRESS)
     a = ap.parse_args()
@@ -301,7 +330,7 @@ def main():
     if not a.dry_run:
         subprocess.run(["bash", LOCAL_SH], check=True)
     for node in peers:
-        sync_peer(node, a.dry_run)
+        sync_peer(node, a.dry_run, a.first_sync)
     if not a.dry_run:
         subprocess.run(["bash", LOCAL_SH], check=True)
 
