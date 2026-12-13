@@ -2,32 +2,20 @@
 
 set -euo pipefail
 
-# Three-way sync for Claude auto-memories. The canonical store is
-# ~/.claude/memories/<project>; every profile's projects/<project>/memory is a
-# symlink into it, so ~/.claude, ~/.claude_wayfindr and ~/.claude_pass share
-# one copy per project (same pattern as skills-link.sh).
+# Keeps Claude auto-memories in one canonical store, ~/.claude/memories/<project>,
+# with every ~/.claude/projects/<project>/memory a symlink into it. The store is
+# what claude-memory-sync-peers.py syncs across fleet machines.
 #
-# For memory dirs that are still real directories (a profile learned things
-# before its project was adopted), this moves the files into the canonical
-# store — never overwriting existing files — and replaces the dir with a
-# symlink. Then it links every canonical project into every profile. Empty
-# memory dirs are left alone until they hold files. Conflicts are reported,
-# never clobbered. Idempotent — safe to re-run.
+# A memory dir that is still a real directory (Claude created it before this
+# script ran) has its files moved into the store, never overwriting existing
+# files, and is replaced by a symlink. Then every canonical project is linked
+# into ~/.claude/projects. Empty memory dirs are left alone until they hold
+# files. Conflicts are reported, never clobbered. Idempotent — safe to re-run.
 #
-# Usage: claude-memory-sync.sh [CONFIG_DIR...]   (default: ~/.claude + ~/.claude_*/)
+# Usage: claude-memory-sync.sh
 
-canonical="$HOME/.claude/memories"
-
-targets=("$HOME/.claude")
-if [[ $# -gt 0 ]]; then
-  targets=("$@")
-else
-  shopt -s nullglob
-  for d in "$HOME"/.claude_*/; do
-    targets+=("${d%/}")
-  done
-  shopt -u nullglob
-fi
+claude="$HOME/.claude"
+canonical="$claude/memories"
 
 mkdir -p "$canonical"
 
@@ -36,16 +24,15 @@ has_files() {
 }
 
 # adopt real (non-symlink) memory dirs into the canonical store
-for target in "${targets[@]}"; do
-  [[ -d "$target/projects" ]] || continue
-  for mem in "$target/projects"/*/memory; do
+if [[ -d "$claude/projects" ]]; then
+  for mem in "$claude/projects"/*/memory; do
     [[ -d "$mem" ]] || continue
     [[ -L "$mem" ]] && continue
     has_files "$mem" || continue
     proj="$(basename "$(dirname "$mem")")"
     dst="$canonical/$proj"
     if [[ ! -e "$dst" ]]; then
-      echo "adopting $proj from $target"
+      echo "adopting $proj"
       mkdir -p "$dst"
       find "$mem" -maxdepth 1 -type f -exec mv -n {} "$dst/" \;
       rmdir "$mem"
@@ -57,25 +44,31 @@ for target in "${targets[@]}"; do
       echo "conflict: $mem and $dst differ; not merged" >&2
     fi
   done
+fi
+
+# link every canonical project into ~/.claude/projects
+for proj in "$canonical"/*/; do
+  [[ -d "$proj" ]] || continue
+  name="$(basename "$proj")"
+  memdir="$claude/projects/$name/memory"
+  [[ -L "$memdir" ]] && continue
+  if [[ -d "$memdir" ]] && ! has_files "$memdir"; then
+    rmdir "$memdir"
+  fi
+  if [[ -e "$memdir" ]]; then
+    echo "conflict: $memdir exists and is not a link" >&2
+    continue
+  fi
+  mkdir -p "$(dirname "$memdir")"
+  ln -s "$canonical/$name" "$memdir"
 done
 
-# link every canonical project into every profile
-for target in "${targets[@]}"; do
-  for proj in "$canonical"/*/; do
-    [[ -d "$proj" ]] || continue
-    name="$(basename "$proj")"
-    memdir="$target/projects/$name/memory"
-    if [[ -L "$memdir" ]]; then
-      continue
+# drop links whose canonical project was deleted (e.g. by a peer sync)
+if [[ -d "$claude/projects" ]]; then
+  for mem in "$claude/projects"/*/memory; do
+    if [[ -L "$mem" && ! -e "$mem" ]]; then
+      echo "removing dangling $mem"
+      rm "$mem"
     fi
-    if [[ -d "$memdir" ]] && [[ -z "$(find "$memdir" -maxdepth 1 -type f -print -quit)" ]]; then
-      rmdir "$memdir"
-    fi
-    if [[ -e "$memdir" ]]; then
-      echo "conflict: $memdir exists and is not a link" >&2
-      continue
-    fi
-    mkdir -p "$(dirname "$memdir")"
-    ln -s "$canonical/$name" "$memdir"
   done
-done
+fi

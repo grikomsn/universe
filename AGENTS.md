@@ -14,7 +14,7 @@ bash scripts/vscode-migrate.sh # migrate filesystem links
 bash scripts/vscode-sync.sh   # sync extensions
 bash scripts/vscode-bisect.sh # check drift
 bash scripts/skills-restore.sh # restore skills from .agents/.skill-lock.json
-bash scripts/claude-memory-sync.sh # sync Claude auto-memories across ~/.claude and ~/.claude_*/ (canonical: ~/.claude/memories)
+bash scripts/claude-memory-sync.sh # link ~/.claude/projects/*/memory into the canonical store ~/.claude/memories
 python3 scripts/claude-memory-sync-peers.py [--dry-run] # two-way sync of that store with fleet peers over rex (3-way merge, backups in ~/.cache/claude-memory-sync)
 python3 scripts/claude-json-clean.py [--apply] # prune dead projects/worktree sessions/repo paths/bridge placeholders from ~/.claude.json (dry run by default)
 bash scripts/completions.sh   # regenerate gitignored fish completions
