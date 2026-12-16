@@ -18,7 +18,7 @@
       {
         "hooks": [
           {
-            "command": "echo 'unset ANTHROPIC_BASE_URL ANTHROPIC_DEFAULT_FABLE_MODEL ANTHROPIC_DEFAULT_HAIKU_MODEL ANTHROPIC_DEFAULT_OPUS_MODEL ANTHROPIC_DEFAULT_SONNET_MODEL' >> \"$CLAUDE_ENV_FILE\"",
+            "command": "env | sed -nE 's/^(ANTHROPIC_BASE_URL|ANTHROPIC_DEFAULT_[A-Z_]+)=.*/unset \\1/p' >> \"$CLAUDE_ENV_FILE\"",
             "timeout": 5,
             "type": "command"
           }
