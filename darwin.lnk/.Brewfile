@@ -2,6 +2,7 @@ tap "abue-ammar/tinycast", trusted: true
 tap "anomalyco/tap"
 tap "ardia-browser/tap"
 tap "atlassian/acli"
+tap "grikomsn/tap"
 tap "incoai/tap"
 tap "kaeden/tap", "https://knot.kaeden.codes/did:plc:xwnxs2mxmlhsucsvgaavxdgv/", trusted: true
 tap "mattt/tap"
@@ -231,6 +232,8 @@ cask "screen-studio"
 cask "signal"
 # Team communication and collaboration software
 cask "slack"
+# Application firewall, encrypted DNS proxy and WireGuard VPN
+cask "grikomsn/tap/snatch", trusted: true
 # Video game digital distribution service
 cask "steam"
 # Application for inspecting installer packages
