@@ -1,6 +1,7 @@
 .agents
 .bash_profile
 .bashrc
+.claude/settings.aiand.json
 .claude/settings.json
 .claude/skills
 .config/fish
