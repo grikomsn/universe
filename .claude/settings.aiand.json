@@ -1,17 +1,12 @@
 {
-  "agentPushNotifEnabled": true,
   "apiKeyHelper": "cat ~/.config/aiand/api-key",
   "disableClaudeAiConnectors": true,
-  "enableWorkflows": true,
   "env": {
     "ANTHROPIC_BASE_URL": "https://api.aiand.com",
     "ANTHROPIC_DEFAULT_FABLE_MODEL": "moonshotai/kimi-k3.1-pro[1m]",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek-ai/deepseek-v4.1-flash-1214[1m]",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "moonshotai/kimi-k3.1-pro[1m]",
-    "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-ai/deepseek-v4.1-flash-1214[1m]",
-    "API_TIMEOUT_MS": "1200000",
-    "BASH_DEFAULT_TIMEOUT_MS": "300000",
-    "DISABLE_TELEMETRY": "1"
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-ai/deepseek-v4.1-flash-1214[1m]"
   },
   "hooks": {
     "SessionStart": [
@@ -26,25 +21,8 @@
       }
     ]
   },
-  "inputNeededNotifEnabled": true,
   "model": "sonnet",
   "permissions": {
     "deny": ["WebSearch"]
-  },
-  "skillOverrides": {
-    "agent-browser": "name-only",
-    "built-in-browser": "off",
-    "chrome-browser": "user-invocable-only",
-    "computer-use": "off",
-    "docs": "name-only",
-    "docx": "name-only",
-    "gh-stack": "name-only",
-    "pdf": "name-only",
-    "pptx": "name-only",
-    "xlsx": "name-only"
-  },
-  "skipWorkflowUsageWarning": true,
-  "switchModelsOnFlag": false,
-  "theme": "auto",
-  "tui": "fullscreen"
+  }
 }
