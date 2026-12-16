@@ -203,8 +203,6 @@ cask "jetbrains-toolbox"
 cask "keyboardcleantool"
 # Cable-free audio router
 cask "loopback"
-# Open-source firewall to block unknown outgoing connections
-cask "lulu"
 # Mouse utility to add gesture functions and smooth scrolling to 3rd party mice
 cask "mac-mouse-fix"
 # File system integration
