@@ -3,9 +3,9 @@
   "disableClaudeAiConnectors": true,
   "env": {
     "ANTHROPIC_BASE_URL": "https://api.inco.ai",
-    "ANTHROPIC_DEFAULT_FABLE_MODEL": "kimi-k3.1-pro:standard[1m]",
+    "ANTHROPIC_DEFAULT_FABLE_MODEL": "deepseek-v4.1-flash:fast[1m]",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek-v4.1-flash:fast[1m]",
-    "ANTHROPIC_DEFAULT_OPUS_MODEL": "kimi-k3.1-pro:standard[1m]",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek-v4.1-flash:fast[1m]",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-v4.1-flash:fast[1m]"
   },
   "hooks": {
