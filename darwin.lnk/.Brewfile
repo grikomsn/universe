@@ -134,7 +134,7 @@ brew "wget"
 brew "xcodegen"
 # UNIX shell (command interpreter)
 brew "zsh"
-# Software to interact with Atlassian Cloud from the terminal
+# Atlassian Cloud CLI (Teamwork Graph CLI is now recommended — see caveats)
 brew "atlassian/acli/acli", trusted: true
 # Local inference engine for Apple silicon, built around the model
 brew "incoai/tap/splash", trusted: true
@@ -273,6 +273,7 @@ mas "TestFlight", id: 899247664
 mas "The Unarchiver", id: 425424353
 mas "Transporter", id: 1450874784
 mas "Velja", id: 1607635845
+mas "Xcode", id: 497799835
 vscode "aaron-bond.better-comments"
 vscode "adpyke.vscode-userscript"
 vscode "anthropic.claude-code"
