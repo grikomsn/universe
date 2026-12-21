@@ -158,8 +158,6 @@ cask "bitwarden"
 cask "claude"
 # Terminal-based AI coding assistant
 cask "claude-code@latest"
-# Screen capturing tool
-cask "cleanshot"
 # Image, video and clipboard optimiser
 cask "clop"
 # Server and cloud storage browser
@@ -206,6 +204,8 @@ cask "mac-mouse-fix"
 cask "macfuse"
 # Controls and monitors all fans on Apple computers
 cask "macs-fan-control"
+# Screenshot and screen recording tool
+cask "macshot"
 # Utility that automatically downloads firmwares and installers
 cask "mist"
 # Open-source software for live streaming and screen recording
