@@ -162,6 +162,8 @@ cask "claude-code@latest"
 cask "clop"
 # Server and cloud storage browser
 cask "cyberduck"
+# PDF reader and editor
+cask "darkline"
 # Database version management tool
 cask "dbngin"
 # Voice and text chat software
@@ -192,6 +194,8 @@ cask "gpg-suite-no-mail"
 cask "homerow"
 # Tool to optimise images to a smaller size
 cask "imageoptim"
+# Screen recorder and streaming app that saves every source as its own file
+cask "grikomsn/tap/isocast", trusted: true
 # JetBrains tools manager
 cask "jetbrains-toolbox"
 # Blocks all Keyboard and TouchBar input
