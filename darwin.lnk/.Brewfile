@@ -1,5 +1,3 @@
-tap "abue-ammar/tinycast", trusted: true
-tap "anomalyco/tap"
 tap "ardia-browser/tap"
 tap "atlassian/acli"
 tap "grikomsn/tap"
@@ -192,8 +190,6 @@ cask "git-credential-manager"
 cask "google-chrome"
 # Tools to protect your files
 cask "gpg-suite-no-mail"
-# Local voice dictation
-cask "anomalyco/tap/hex", trusted: true
 # Keyboard shortcuts for every button on your screen
 cask "homerow"
 # Tool to optimise images to a smaller size
