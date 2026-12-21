@@ -410,6 +410,8 @@
   "workbench.experimental.modernUIEditorTabStyle": "pill",
   "workbench.experimental.share.enabled": true,
   "workbench.iconTheme": "vs-seti",
+  "workbench.preferredDarkColorTheme": "GitHub Dark",
+  "workbench.preferredLightColorTheme": "GitHub Light",
   "workbench.secondarySideBar.defaultVisibility": "visible",
   "workbench.sideBar.location": "left",
   "workbench.startupEditor": "none",
