@@ -42,6 +42,7 @@
     "computer-use": "off",
     "docs": "name-only",
     "docx": "name-only",
+    "gh-pr-artifact": "user-invocable-only",
     "gh-stack": "name-only",
     "pdf": "name-only",
     "pptx": "name-only",

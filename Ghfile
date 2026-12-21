@@ -6,3 +6,5 @@
 agynio/gh-pr-review
 # Stacked pull requests (used by the gh-stack skill)
 github/gh-stack
+# Markdown/HTML artifacts on pull requests (used by the gh-pr-artifact skill)
+github/gh-pr-artifact

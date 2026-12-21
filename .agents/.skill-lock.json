@@ -48,6 +48,16 @@
       "sourceUrl": "https://github.com/danyuchn/asd-ste100-skill.git",
       "updatedAt": "2026-12-04T03:41:06.356Z"
     },
+    "gh-pr-artifact": {
+      "commit": "4d2c0cffbbb75bebfdbffcadb982317dca84adf9",
+      "installedAt": "2026-12-17T02:35:27.986Z",
+      "skillFolderHash": "226dad7f8a411c7551c429b5b41a4d4b6257a6c3",
+      "skillPath": "skills/gh-pr-artifact/SKILL.md",
+      "source": "github/gh-pr-artifact",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/gh-pr-artifact.git",
+      "updatedAt": "2026-12-17T02:35:27.986Z"
+    },
     "gh-stack": {
       "commit": "80b6d6e910cc1b7eaa26b961d7721ade21084fed",
       "installedAt": "2026-04-13T20:02:01.461Z",
