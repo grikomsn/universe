@@ -208,8 +208,6 @@ cask "macs-fan-control"
 cask "macshot"
 # Utility that automatically downloads firmwares and installers
 cask "mist"
-# Open-source software for live streaming and screen recording
-cask "obs"
 # Professional webcam software for the Opal C1
 cask "opal-composer"
 # Local-first alternative to Logitech Options+ for HID++ devices
