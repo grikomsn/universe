@@ -26,12 +26,10 @@ fleet/fleet.toml
 # fleet skill backups of edited files; can hold private or secret values
 *.bak-fleet-*
 
-# Snatch's folder is linked whole, since it replaces files on save and would
-# break per-file links. Track only its settings: the rest holds the access
-# token and traffic history
-darwin.lnk/.config/snatch/*
-!darwin.lnk/.config/snatch/config.json
-!darwin.lnk/.config/snatch/rules.json
+# Snatch's live folder (~/.config/snatch links here) stays on this machine: it
+# holds the access token, traffic history, NextDNS profile ID and app rules.
+# Never run `git clean -x` here, it would delete them
+darwin.lnk/.config/snatch/
 
 !.env.example
 
