@@ -12,6 +12,7 @@ DOTDIR_LINKS=(
   ".cursor-nightly"
   ".devin"
   ".kiro"
+  ".rscode"
   ".vscode-insiders"
   ".vscode-oss"
   ".windsurf"
