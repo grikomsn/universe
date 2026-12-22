@@ -22,6 +22,12 @@ process = git-lfs filter-process
 required = true
 smudge = git-lfs smudge -- %f
 
+[gc]
+# Git's documented defaults, spelled out: 2.50 to 2.56 swapped them, so gc
+# dropped reflog entries of reachable commits after 30 days.
+reflogExpire = 90.days
+reflogExpireUnreachable = 30.days
+
 [gitbutler]
 gitbutlerCommitter = 1
 
@@ -32,11 +38,15 @@ format = ssh
 # Lets `git log --show-signature` verify our own SSH signatures.
 allowedSignersFile = ~/.config/git/allowed_signers
 
+[http]
+# Retry when a host rate-limits us (HTTP 429); the default is no retries.
+maxRetries = 3
+
 [init]
 defaultBranch = main
 
 [merge]
-conflictStyle = "diff3"
+conflictStyle = "zdiff3"
 
 [merge "mergiraf"]
 name = mergiraf
@@ -48,12 +58,24 @@ keepBackup = true
 [pull]
 rebase = false
 
+[push]
+autoSetupRemote = true
+
+[rebase]
+# Move the other branches of a stack along with the one being rebased.
+updateRefs = true
+
 [rerere]
 enabled = true
 
 [tag]
 forceSignAnnotated = true
 gpgsign = true
+
+[transfer]
+# Git 2.98+, ignored by older versions: check only what changed on small
+# fetches and pushes.
+connectivityCheck = auto
 
 [user]
 name = Griko Nibras
