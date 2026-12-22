@@ -5,3 +5,5 @@
 .config/ghostty
 .gitconfig
 .config/environment.d
+.rscode/User/keybindings.json
+.rscode/User/settings.json
