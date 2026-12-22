@@ -1,3 +1,4 @@
+tap "0xbreadguy/tap"
 tap "ardia-browser/tap"
 tap "atlassian/acli"
 tap "grikomsn/tap"
@@ -134,6 +135,8 @@ brew "wget"
 brew "xcodegen"
 # UNIX shell (command interpreter)
 brew "zsh"
+# Turn UI screenshots into macro 3D product films
+brew "0xbreadguy/tap/dolly", trusted: true
 # Atlassian Cloud CLI (Teamwork Graph CLI is now recommended — see caveats)
 brew "atlassian/acli/acli", trusted: true
 # Local inference engine for Apple silicon, built around the model
