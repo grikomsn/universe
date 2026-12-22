@@ -227,6 +227,8 @@ cask "morajabi/tap/poo-app", trusted: true
 cask "proxyman"
 # Companion app for Flipper Zero devices
 cask "qflipper"
+# Code editor
+cask "rscode"
 # Screen recorder and editor
 cask "screen-studio"
 # Instant messaging application focusing on security
