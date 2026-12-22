@@ -14,11 +14,15 @@ node_modules
 # rex is a version-independent stub from `rex skill setup` (not a skills-CLI
 # source), so keep it tracked to restore it everywhere; fleet is
 # hand-written for managing the machine fleet;
-# human-friendly is copied from the cbip-logistics backend repo
+# human-friendly is copied from the cbip-logistics backend repo;
+# git-rewrite, git-tidy and git-conflicts are hand-written
 .agents/skills/*
 !.agents/skills/rex
 !.agents/skills/fleet
 !.agents/skills/human-friendly
+!.agents/skills/git-rewrite
+!.agents/skills/git-tidy
+!.agents/skills/git-conflicts
 
 # fleet's private inventory (real hostnames, tailnet names, machine notes);
 # fleet.example.toml is the tracked, sanitized copy

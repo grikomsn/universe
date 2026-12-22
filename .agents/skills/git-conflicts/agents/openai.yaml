@@ -1,0 +1,5 @@
+interface:
+  display_name: "Git conflicts"
+  short_description: "Resolve an in-progress merge, rebase or cherry-pick"
+policy:
+  allow_implicit_invocation: false

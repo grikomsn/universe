@@ -1,0 +1,5 @@
+interface:
+  display_name: "Git tidy"
+  short_description: "Delete branches and worktrees whose work has landed"
+policy:
+  allow_implicit_invocation: false

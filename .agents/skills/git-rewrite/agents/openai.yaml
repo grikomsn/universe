@@ -1,0 +1,5 @@
+interface:
+  display_name: "Git rewrite"
+  short_description: "Squash, fix up, reword, split or drop commits safely"
+policy:
+  allow_implicit_invocation: false
