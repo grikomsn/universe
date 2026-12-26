@@ -10,6 +10,7 @@ function brew-everything --description 'upgrade bun deno fnm rustup brew mas dnf
     if type -q fnm
         echo '==> fnm'
         fnm install --lts
+        npm-globals-restore
     end
     if type -q rustup
         echo '==> rustup'

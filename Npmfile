@@ -1,8 +1,8 @@
 # npm global package manifest. These used to be `npm` entries in the Brewfile,
 # but `brew bundle dump` drops them (node comes from fnm, not Homebrew), so
 # they live here instead; one package per line, lines starting with # are
-# comments. Consumed by scripts/globals.sh and node-update-globals.fish on
-# macOS and Linux.
+# comments. Consumed by scripts/globals.sh, node-update-globals.fish and
+# npm-globals-restore.fish on macOS and Linux.
 
 # browser automation CLI; drives its own Chrome for Testing
 agent-browser
