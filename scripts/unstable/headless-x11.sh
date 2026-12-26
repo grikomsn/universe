@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-# headless-x11.sh - run a virtual X11 display (Xvfb + openbox) as systemd user
+# headless-x11.sh - run a virtual X11 display (Xvfb + openbox or Xfce) as systemd user
 # services on a headless Linux box, so GUI automation (agent-desktop, headed
 # browsers) has a display to attach to. Only shells pick up DISPLAY, from the
 # env file this writes (see .profile and conf.d/headless-x11.fish).
@@ -14,13 +14,13 @@ fi
 display_num=99
 screen_size="1920x1080x24"
 force=0
+desktop=""
 
 unit_dir="$HOME/.config/systemd/user"
 state_dir="$HOME/.local/state/headless-x11"
 auth_file="$state_dir/Xauthority"
 env_file="$state_dir/env"
 xvfb_unit="headless-xvfb.service"
-wm_unit="headless-openbox.service"
 vnc_unit="headless-vnc.service"
 vnc_password_file="$state_dir/vnc-password"
 
@@ -28,12 +28,14 @@ usage() {
   cat <<'EOF'
 Usage:
   headless-x11.sh status
-  headless-x11.sh register [--display N] [--size WxHxD] [--force]
+  headless-x11.sh register [--display N] [--size WxHxD] [--desktop openbox|xfce] [--force]
   headless-x11.sh deregister
   headless-x11.sh vnc-on     # password on stdin, needed the first time
   headless-x11.sh vnc-off
 
-Runs Xvfb on :N (default :99) plus openbox as systemd user services, enables
+Runs Xvfb on :N (default :99) plus openbox, or the core parts of Xfce with
+--desktop xfce, as systemd user services. register keeps the current desktop
+unless told otherwise, and switching closes the apps on the display. It enables
 linger so they start at boot, and writes DISPLAY, XAUTHORITY and
 ACCESSIBILITY_ENABLED to ~/.local/state/headless-x11/env, which login shells
 load when they have no display of their own. The display requires a private
@@ -63,6 +65,10 @@ while (($#)); do
     ;;
   --size)
     screen_size="${2:?--size requires a value}"
+    shift 2
+    ;;
+  --desktop)
+    desktop="${2:?--desktop requires a value}"
     shift 2
     ;;
   --force)
@@ -95,22 +101,44 @@ fi
   exit 1
 }
 
+if [[ -z "$desktop" ]]; then
+  desktop=openbox
+  [[ ! -f "$unit_dir/headless-xfce.service" ]] || desktop=xfce
+fi
+case "$desktop" in
+openbox) other_wm_unit="headless-xfce.service" wm_command=openbox ;;
+xfce) other_wm_unit="headless-openbox.service" wm_command=xfce4-session ;;
+*)
+  echo "invalid desktop: $desktop (want openbox or xfce)" >&2
+  exit 1
+  ;;
+esac
+wm_unit="headless-$desktop.service"
+
 socket="/tmp/.X11-unix/X$display_num"
 changed=0
 
 install_packages() {
-  local bin missing=0
-  for bin in Xvfb xauth xprop openbox; do
+  local bin missing=0 bins=(Xvfb xauth xprop "$wm_command") packages
+  [[ "$desktop" != xfce ]] || bins+=(xfwm4 xfdesktop xfce4-panel xfce4-terminal thunar)
+  for bin in "${bins[@]}"; do
     command -v "$bin" >/dev/null || missing=1
   done
   ((missing)) || return 0
+  # Xfce without recommended extras: no screen locker, power manager or
+  # display manager, which only get in the way on a virtual display.
+  local xfce=(xfce4-session xfwm4 xfce4-panel xfce4-settings xfce4-terminal xfce4-appfinder adwaita-icon-theme)
   if command -v dnf >/dev/null; then
-    sudo dnf install -y xorg-x11-server-Xvfb xorg-x11-xauth xprop openbox
+    packages=(xorg-x11-server-Xvfb xorg-x11-xauth xprop)
+    if [[ "$desktop" == xfce ]]; then packages+=("${xfce[@]}" xfdesktop Thunar); else packages+=(openbox); fi
+    sudo dnf install -y --setopt=install_weak_deps=False "${packages[@]}"
   elif command -v apt-get >/dev/null; then
+    packages=(xvfb xauth x11-utils)
+    if [[ "$desktop" == xfce ]]; then packages+=("${xfce[@]}" xfdesktop4 thunar fonts-dejavu-core librsvg2-common); else packages+=(openbox); fi
     sudo apt-get update
-    sudo apt-get install -y xvfb xauth x11-utils openbox
+    sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${packages[@]}"
   else
-    echo "no supported package manager; install Xvfb, xauth, xprop and openbox manually" >&2
+    echo "no supported package manager; install Xvfb, xauth, xprop and $desktop manually" >&2
     exit 1
   fi
 }
@@ -175,12 +203,12 @@ ensure_cookie() {
 }
 
 write_units() {
-  local xvfb_bin openbox_bin
+  local xvfb_bin wm_bin
   xvfb_bin="$(command -v Xvfb)"
-  openbox_bin="$(command -v openbox)"
+  wm_bin="$(command -v "$wm_command")"
   mkdir -p "$unit_dir"
 
-  # Wants= brings openbox back whenever Xvfb (re)starts, including after a crash.
+  # Wants= brings the desktop back whenever Xvfb (re)starts, including after a crash.
   write_unit "$unit_dir/$xvfb_unit" "$(
     cat <<EOF
 [Unit]
@@ -197,11 +225,11 @@ EOF
   )"
 
   # Xvfb has no readiness notification: wait for its socket, and keep retrying
-  # (no start limit) in case openbox races a restarting Xvfb. $$ is a literal $.
+  # (no start limit) in case it races a restarting Xvfb. $$ is a literal $.
   write_unit "$unit_dir/$wm_unit" "$(
     cat <<EOF
 [Unit]
-Description=Headless openbox window manager on :$display_num
+Description=Headless $desktop desktop on :$display_num
 BindsTo=$xvfb_unit
 After=$xvfb_unit
 StartLimitIntervalSec=0
@@ -209,9 +237,11 @@ StartLimitIntervalSec=0
 [Service]
 Environment=DISPLAY=:$display_num
 Environment=XAUTHORITY=$auth_file
+Environment=XDG_SESSION_TYPE=x11
+Environment=XDG_CURRENT_DESKTOP=${desktop^^}
 ExecStartPre=/bin/sh -c 'for i in \$\$(seq 50); do [ -S $socket ] && exit 0; sleep 0.1; done; exit 1'
-ExecStart=$openbox_bin
-Restart=on-failure
+ExecStart=$wm_bin
+Restart=always
 RestartSec=1
 
 [Install]
@@ -234,7 +264,7 @@ unit_state() {
 
 cmd_status() {
   echo "xvfb unit:     $(unit_state "$xvfb_unit")"
-  echo "openbox unit:  $(unit_state "$wm_unit")"
+  echo "desktop unit:  $(unit_state "$wm_unit") ($desktop)"
   if [[ -f "$env_file" ]]; then
     echo "env file:      $env_file ($(paste -sd' ' "$env_file"))"
   else
@@ -259,6 +289,13 @@ cmd_status() {
   fi
 }
 
+# No compositing (wasted work over VNC) and no saved sessions, which would
+# reopen old windows after every restart.
+tune_xfce() {
+  xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s false || true
+  xfconf-query -c xfce4-session -p /general/SaveOnExit -n -t bool -s false || true
+}
+
 cmd_register() {
   if has_graphical_session && ((!force)); then
     echo "a desktop session or display manager is running; use its display, or pass --force" >&2
@@ -270,6 +307,10 @@ cmd_register() {
   fi
 
   install_packages
+  if [[ -f "$unit_dir/$other_wm_unit" ]]; then
+    systemctl --user disable --now "$other_wm_unit" 2>/dev/null || true
+    rm -f "$unit_dir/$other_wm_unit"
+  fi
   ensure_cookie
   write_units
 
@@ -297,6 +338,7 @@ cmd_register() {
     echo "display :$display_num did not come up; see: journalctl --user -u $xvfb_unit -u $wm_unit" >&2
     exit 1
   fi
+  [[ "$desktop" != xfce ]] || tune_xfce
 
   cmd_status
   if ((changed)); then
@@ -350,7 +392,7 @@ cmd_vnc_on() {
 [Unit]
 Description=VNC server for the headless display :$(sed -n 's/^DISPLAY=://p' "$env_file")
 BindsTo=$xvfb_unit
-After=$xvfb_unit $wm_unit
+After=$xvfb_unit headless-openbox.service headless-xfce.service
 StartLimitIntervalSec=0
 
 [Service]

@@ -155,7 +155,8 @@ as the user. Connect with `ssh://USER@NAME.TAILNET`.
 - **pnpm and yarn:** `corepack enable pnpm yarn`, then `corepack prepare
   --activate` for each.
 - **Desktop automation:** `bash scripts/unstable/headless-x11.sh register`
-  gives `agent-desktop` a virtual display. `vnc-on` (password on stdin) also
+  gives `agent-desktop` a virtual display; add `--desktop xfce` for a desktop
+  people can use. `vnc-on` (password on stdin) also
   shares it on port 5900 of the tailnet name, with nothing open publicly.
 - **T3 Code:** install the same version as the other machines
   (`T3CODE_VERSION=… sh install.sh` from `https://t3.codes/install.sh`).
