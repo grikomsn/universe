@@ -171,6 +171,8 @@ cask "darkline"
 cask "dbngin"
 # Voice and text chat software
 cask "discord"
+# Screenshot tool with annotation and offline text recognition
+cask "grikomsn/tap/enquadre", trusted: true
 # Tool to flash OS images to SD cards & USB drives
 cask "etcher"
 # Neo-grotesque sans serif typeface for Latin and Cyrillic
@@ -211,8 +213,6 @@ cask "mac-mouse-fix"
 cask "macfuse"
 # Controls and monitors all fans on Apple computers
 cask "macs-fan-control"
-# Screenshot and screen recording tool
-cask "macshot"
 # Utility that automatically downloads firmwares and installers
 cask "mist"
 # Professional webcam software for the Opal C1
