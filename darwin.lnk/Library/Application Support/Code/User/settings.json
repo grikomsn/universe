@@ -123,6 +123,7 @@
   "claudeCode.enableNewConversationShortcut": true,
   "claudeCode.hideOnboarding": true,
   "claudeCode.initialPermissionMode": "bypassPermissions",
+  "claudeCode.newLook": true,
   "claudeCode.preferredLocation": "sidebar",
   "claudeCode.useCtrlEnterToSend": true,
   "color-highlight.markRuler": false,
@@ -206,6 +207,18 @@
   "extensions.allowOpenInModalEditor": true,
   "extensions.autoUpdate": "off",
   "extensions.ignoreRecommendations": true,
+  "extensions.stores": [
+    {
+      "id": "marketplace-visualstudio-com",
+      "name": "marketplace.visualstudio.com",
+      "type": "vscode",
+      "url": "https://marketplace.visualstudio.com/_apis/public/gallery"
+    },
+    {
+      "enabled": false,
+      "id": "open-vsx"
+    }
+  ],
   "files.associations": {
     "_redirects": "plaintext",
     "*.mdoc": "markdown",
