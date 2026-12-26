@@ -59,7 +59,7 @@ def sha(path):
 
 
 def scan(root, home):
-    """{portable/file: abspath} for regular, non-dot files one level deep."""
+    """{portable/path: abspath} for regular, non-dot files at any depth."""
     out = {}
     if not os.path.isdir(root):
         return out
@@ -68,10 +68,12 @@ def scan(root, home):
         port = to_portable(key, home) if home else key
         if key.startswith(".") or not port or not os.path.isdir(d):
             continue
-        for name in sorted(os.listdir(d)):
-            p = os.path.join(d, name)
-            if not name.startswith(".") and os.path.isfile(p):
-                out[f"{port}/{name}"] = p
+        for cur, dirs, names in os.walk(d):
+            dirs[:] = sorted(n for n in dirs if not n.startswith("."))
+            for name in sorted(names):
+                p = os.path.join(cur, name)
+                if not name.startswith(".") and os.path.isfile(p):
+                    out[f"{port}/{os.path.relpath(p, d)}"] = p
     return out
 
 
@@ -88,6 +90,22 @@ def put(src, dst, rel):
     tmp = dst + ".cms-tmp"
     shutil.copy2(src, tmp)
     os.replace(tmp, dst)
+
+
+def remove(path, rel):
+    """Back up and delete a store file, then drop the folders that leaves empty."""
+    backup(path, rel)
+    os.remove(path)
+    d = os.path.dirname(path)
+    while d != STORE and not os.listdir(d):
+        os.rmdir(d)
+        d = os.path.dirname(d)
+
+
+def stage_put(src, stage, rel):
+    dst = os.path.join(stage, "put", rel)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copy2(src, dst)
 
 
 # ---- peer side ----------------------------------------------------------
@@ -115,8 +133,7 @@ def peer_apply(tgz):
     for rel in deletes:
         p = os.path.join(STORE, rel)
         if os.path.isfile(p):
-            backup(p, rel)
-            os.remove(p)
+            remove(p, rel)
     shutil.rmtree(tmp)
 
 
@@ -262,8 +279,7 @@ def sync_peer(node, dry, first_sync=False):
                 with open(merged, "w") as f:
                     f.write(merge_index(local[rel], peer[rel], base.get(rel)))
                 put(merged, lpath, f"{lkey}/{name}")
-                os.makedirs(os.path.join(stage, "put", pkey), exist_ok=True)
-                shutil.copy2(lpath, os.path.join(stage, "put", pkey, name))
+                stage_put(lpath, stage, f"{pkey}/{name}")
             elif a == "pull":
                 if note and note.startswith("conflict"):
                     put(local[rel], os.path.join(CACHE, "conflicts", TS, "local", lkey, name), "")
@@ -271,11 +287,9 @@ def sync_peer(node, dry, first_sync=False):
             elif a == "push":
                 if note and note.startswith("conflict"):
                     put(peer[rel], os.path.join(CACHE, "conflicts", TS, "peer", pkey, name), "")
-                os.makedirs(os.path.join(stage, "put", pkey), exist_ok=True)
-                shutil.copy2(local[rel], os.path.join(stage, "put", pkey, name))
+                stage_put(local[rel], stage, f"{pkey}/{name}")
             elif a == "del-local":
-                backup(lpath, f"{lkey}/{name}")
-                os.remove(lpath)
+                remove(lpath, f"{lkey}/{name}")
             elif a == "del-peer":
                 deletes.append(f"{pkey}/{name}")
 

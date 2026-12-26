@@ -7,10 +7,11 @@ set -euo pipefail
 # what claude-memory-sync-peers.py syncs across fleet machines.
 #
 # A memory dir that is still a real directory (Claude created it before this
-# script ran) has its files moved into the store, never overwriting existing
-# files, and is replaced by a symlink. Then every canonical project is linked
-# into ~/.claude/projects. Empty memory dirs are left alone until they hold
-# files. Conflicts are reported, never clobbered. Idempotent — safe to re-run.
+# script ran) is moved into the store whole, subfolders included, never onto an
+# existing project there, and is replaced by a symlink. Then every canonical
+# project is linked into ~/.claude/projects. Empty memory dirs are left alone
+# until they hold files. Conflicts are reported, never clobbered. Idempotent —
+# safe to re-run.
 #
 # Usage: claude-memory-sync.sh
 
@@ -20,7 +21,7 @@ canonical="$claude/memories"
 mkdir -p "$canonical"
 
 has_files() {
-  [[ -n "$(find "$1" -maxdepth 1 -type f -print -quit)" ]]
+  [[ -n "$(find "$1" -type f -print -quit)" ]]
 }
 
 # adopt real (non-symlink) memory dirs into the canonical store
@@ -33,9 +34,7 @@ if [[ -d "$claude/projects" ]]; then
     dst="$canonical/$proj"
     if [[ ! -e "$dst" ]]; then
       echo "adopting $proj"
-      mkdir -p "$dst"
-      find "$mem" -maxdepth 1 -type f -exec mv -n {} "$dst/" \;
-      rmdir "$mem"
+      mv "$mem" "$dst"
       ln -s "$dst" "$mem"
     elif diff -rq "$mem" "$dst" >/dev/null 2>&1; then
       rm -rf "$mem"
