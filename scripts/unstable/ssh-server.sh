@@ -22,7 +22,7 @@ Usage:
   ssh-server.sh apply [--user USER] [--public-key PATH] [--tailnet-password]
   ssh-server.sh rollback [--user USER]
 
-Experimental key-only OpenSSH setup for Fedora Linux and macOS Remote Login.
+Experimental key-only OpenSSH setup for Fedora, Debian and macOS Remote Login.
 Run as the target user; the script invokes sudo for system changes.
 
 --tailnet-password still accepts passwords from Tailscale addresses, so only

@@ -4,7 +4,8 @@ set -euo pipefail
 
 # packages.sh - install platform packages from the parity manifests.
 #   Darwin: brew bundle --file=Brewfile
-#   Linux:  sudo dnf install from Linuxfile (Fedora and friends)
+#   Fedora: sudo dnf install from Linuxfile
+#   Debian: sudo apt-get install from Aptfile (server-sized)
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 os_name="$(uname -s)"
@@ -40,8 +41,32 @@ Linux)
         echo "skipped (not in repos): $package" >&2
       fi
     done
+  elif command -v apt-get >/dev/null; then
+    aptfile="$repo/Aptfile"
+    sudo apt-get update -q </dev/null
+    # apt-get aborts on a single unknown name; install only the known ones.
+    packages=()
+    while IFS= read -r package; do
+      if grep -q 'Candidate: [^(]' < <(apt-cache policy "$package"); then
+        packages+=("$package")
+      else
+        echo "skipped (not in repos): $package" >&2
+      fi
+    done < <(grep -vE '^\s*(#|$)' "$aptfile")
+    ((${#packages[@]} > 0)) || {
+      echo "no installable packages listed in $aptfile" >&2
+      exit 1
+    }
+    sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}" </dev/null
+    # Debian renames these binaries; restore the upstream names.
+    mkdir -p "$HOME/.local/bin"
+    for pair in batcat:bat fdfind:fd; do
+      if [[ -x "/usr/bin/${pair%%:*}" ]]; then
+        ln -sf "/usr/bin/${pair%%:*}" "$HOME/.local/bin/${pair##*:}"
+      fi
+    done
   else
-    echo "dnf not found; only Fedora-family Linux is supported." >&2
+    echo "neither dnf nor apt-get found; unsupported Linux." >&2
     exit 1
   fi
   ;;

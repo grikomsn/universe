@@ -12,7 +12,7 @@ Usage:
 Rename a Linux login account and its primary group, move the home
 directory, and update everything that referenced the old name:
   - /etc/subuid and /etc/subgid
-  - sudoers.d drop-ins (visudo -c validated)
+  - /etc/sudoers and sudoers.d drop-ins (visudo -c validated)
   - sshd_config.d AllowUsers (sshd -t, then reload)
   - SELinux labels on the new home (restorecon)
   - /var/spool/mail
@@ -100,7 +100,7 @@ getent passwd "$new_user"
 id "$new_user"
 
 echo "== sudoers"
-for f in /etc/sudoers.d/*; do
+for f in /etc/sudoers /etc/sudoers.d/*; do
   [[ -f "$f" ]] || continue
   sed -i "s/\b$old_user\b/$new_user/g" "$f"
 done

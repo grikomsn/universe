@@ -1,0 +1,51 @@
+# Linux package manifest for Debian: the server-sized equivalent of Linuxfile.
+# One package per line; lines starting with # are comments.
+# Consumed by scripts/packages.sh.
+
+# C/C++ toolchain and make for native build scripts (e.g. node-pty postinstall)
+build-essential
+# Clone of cat(1) with syntax highlighting (installed as batcat)
+bat
+# Cross-platform make
+cmake
+# Fetch system information on the command line
+fastfetch
+# Simple, fast alternative to find (installed as fdfind)
+fd-find
+# Command-line fuzzy finder (fish key bindings in conf.d/fzf.fish)
+fzf
+# GitHub CLI (git credential helper for github.com)
+gh
+# Quickly rewrite git repository history
+git-filter-repo
+# Git extension for versioning large files (gitconfig requires the lfs filter)
+git-lfs
+# Audit git repos for secrets
+gitleaks
+# Open-source GitLab command-line tool
+glab
+# GNU Privacy Guard (OpenPGP)
+gnupg
+# Command-line JSON processor
+jq
+# Hyperflexible text editor
+neovim
+# Python 3 runtime (node-gyp and misc scripting)
+python3
+python3-venv
+# Line-oriented search tool
+ripgrep
+# Static analysis for shell scripts
+shellcheck
+# Shell script formatter
+shfmt
+# Fast real-time text search
+silversearcher-ag
+# Terminal multiplexer
+tmux
+# Display directories as trees
+tree
+# Needed by the bun, deno and fnm installers
+unzip
+# Z shell
+zsh
