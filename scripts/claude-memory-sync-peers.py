@@ -237,7 +237,8 @@ def sync_peer(node, dry, first_sync=False):
         sys.exit(f"no merge base for {node} (known: {', '.join(known) or 'none'}); rename the matching "
                  f"dir under {STATE} if the peer's rex label changed, or pass --first-sync")
     tmp = tempfile.mkdtemp(prefix="cms-")
-    rt = f"/tmp/cms-{uuid.uuid4().hex[:12]}"
+    # not /tmp: rex cp must leave 2 GB free, which a small tmpfs never has
+    rt = f"/var/tmp/cms-{uuid.uuid4().hex[:12]}"
     rcp(node, os.path.abspath(__file__), f":{rt}-sync.py")
     rcp(node, LOCAL_SH, f":{rt}-local.sh")
     try:
