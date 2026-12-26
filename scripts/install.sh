@@ -149,16 +149,16 @@ run_remote_installer fnm "${FNM_INSTALL_URL:-https://fnm.vercel.app/install}" \
   "${FNM_INSTALL_SHA256:-8431644b1c205ad25d4b09cfe10e0688944d1d2cd542f38d7b3b10e954db8ad9}" \
   --skip-shell
 run_remote_installer rustup "${RUSTUP_INSTALL_URL:-https://sh.rustup.rs}" \
-  "${RUSTUP_INSTALL_SHA256:-9502b514362a21096210d498f143b8cdacda365d3dfcf45e8f5541e089ccafc0}" \
+  "${RUSTUP_INSTALL_SHA256:-ebecdaf415e016c8f33721c5f8fddcd6bfb50e35a571113ff581baa9de4283a1}" \
   -y --no-modify-path
 
 # OpenCode v2 CLI. The installer self-modifies shell rc files unless told not
 # to; cleanup-shell-injections.sh remains a backstop for older installs.
 run_remote_installer opencode "${OPENCODE_INSTALL_URL:-https://opencode.ai/v2/install}" \
-  "${OPENCODE_INSTALL_SHA256:-1cde9fc3503fd89a2cec67f5f84d7a59e51fc5cdadce06819aa64af573a80136}" \
+  "${OPENCODE_INSTALL_SHA256:-46db1938207f40fa82c49e5c3ea55e774e3fc684eda4f0567a3e8b4ee036397b}" \
   --no-modify-path
 UV_NO_MODIFY_PATH=1 run_remote_installer uv "${UV_INSTALL_URL:-https://astral.sh/uv/install.sh}" \
-  "${UV_INSTALL_SHA256:-f7a56e7afaec49a3bcbc3ac3cdbe917e7c6ce30e0d815308a12e531aa5ef23b7}"
+  "${UV_INSTALL_SHA256:-1cf969be5fcc047c827961e3d01261692caa370a456a3c422cdb1e8baed247f3}"
 
 # Parallel CLI. The installer appends a PATH line to the detected shell's rc
 # file when ~/.local/bin is missing from PATH; 00-core.fish already exports it,
