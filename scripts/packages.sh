@@ -10,6 +10,44 @@ set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 os_name="$(uname -s)"
 
+# Add a third-party apt repository unless its list file already exists.
+add_apt_repo() {
+  local name="$1" key_url="$2" repo="$3"
+  local key="/etc/apt/keyrings/$name.asc" list="/etc/apt/sources.list.d/$name.list"
+  [[ ! -e "$list" ]] || return 0
+  sudo install -d -m 755 /etc/apt/keyrings
+  curl -fsSL "$key_url" | sudo tee "$key" >/dev/null
+  sudo chmod 644 "$key"
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=$key] $repo" | sudo tee "$list" >/dev/null
+}
+
+# Docker publishes ports on every address and past the firewall by default.
+# Set this up before its first start: bind them to localhost, and let
+# firewalld block the ones a container still asks to publish publicly.
+keep_docker_private() {
+  local conf="/etc/firewalld/firewalld.conf"
+  if [[ ! -e /etc/docker/daemon.json ]]; then
+    sudo install -d -m 755 /etc/docker
+    sudo tee /etc/docker/daemon.json >/dev/null <<'EOF'
+{
+  "ip": "127.0.0.1",
+  "default-network-opts": {
+    "bridge": {
+      "com.docker.network.bridge.host_binding_ipv4": "127.0.0.1"
+    }
+  }
+}
+EOF
+  fi
+  # Only root can read firewalld's config.
+  if sudo grep -qs '^StrictForwardPorts=no' "$conf"; then
+    sudo sed -i 's/^StrictForwardPorts=no/StrictForwardPorts=yes/' "$conf"
+    if systemctl is-active --quiet firewalld; then
+      sudo systemctl restart firewalld
+    fi
+  fi
+}
+
 case "$os_name" in
 Darwin)
   command -v brew >/dev/null || {
@@ -43,6 +81,13 @@ Linux)
     done
   elif command -v apt-get >/dev/null; then
     aptfile="$repo/Aptfile"
+    # shellcheck source=/dev/null
+    codename="$(. /etc/os-release && printf '%s' "$VERSION_CODENAME")"
+    add_apt_repo docker https://download.docker.com/linux/debian/gpg \
+      "https://download.docker.com/linux/debian $codename stable"
+    add_apt_repo acli https://acli.atlassian.com/gpg/public-key.asc \
+      "https://acli.atlassian.com/linux/deb stable main"
+    keep_docker_private
     sudo apt-get update -q </dev/null
     # apt-get aborts on a single unknown name; install only the known ones.
     packages=()
@@ -58,6 +103,9 @@ Linux)
       exit 1
     }
     sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}" </dev/null
+    if getent group docker >/dev/null; then
+      sudo usermod -aG docker "$(id -un)"
+    fi
     # Debian renames these binaries; restore the upstream names.
     mkdir -p "$HOME/.local/bin"
     for pair in batcat:bat fdfind:fd; do

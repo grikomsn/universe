@@ -2,12 +2,21 @@
 # One package per line; lines starting with # are comments.
 # Consumed by scripts/packages.sh.
 
+# Official Atlassian command-line interface (packages.sh adds its apt repo)
+acli
 # C/C++ toolchain and make for native build scripts (e.g. node-pty postinstall)
 build-essential
 # Clone of cat(1) with syntax highlighting (installed as batcat)
 bat
 # Cross-platform make
 cmake
+# Docker Engine, Buildx and Compose (packages.sh adds Docker's apt repo and
+#   keeps published ports private)
+docker-ce
+docker-ce-cli
+containerd.io
+docker-buildx-plugin
+docker-compose-plugin
 # Fetch system information on the command line
 fastfetch
 # Simple, fast alternative to find (installed as fdfind)
@@ -26,10 +35,22 @@ gitleaks
 glab
 # GNU Privacy Guard (OpenPGP)
 gnupg
+# Open source programming language to build simple/reliable/efficient software
+golang-go
 # Command-line JSON processor
 jq
 # Hyperflexible text editor
 neovim
+# PHP CLI + the extensions Laravel needs, pcov for coverage, and Composer
+php-cli
+php-bcmath
+php-intl
+php-mbstring
+php-mysql
+php-pcov
+php-xml
+php-zip
+composer
 # Python 3 runtime (node-gyp and misc scripting)
 python3
 python3-venv
