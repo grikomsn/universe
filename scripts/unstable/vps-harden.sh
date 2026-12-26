@@ -7,18 +7,21 @@ if (($#)); then
 fi
 advertise_routes=""
 drop_ssh=0
+forwarding=0
 
 usage() {
   cat <<'EOF'
 Usage:
   vps-harden.sh status
-  vps-harden.sh apply [--advertise-routes LIST] [--drop-ssh]
+  vps-harden.sh apply [--advertise-routes LIST] [--forwarding] [--drop-ssh]
   vps-harden.sh rollback
 
-Hardens a Fedora Linux VPS managed over Tailscale:
-  - enables IPv4/IPv6 forwarding via /etc/sysctl.d/99-tailscale.conf
+Hardens a Fedora or Debian VPS managed over Tailscale (needs firewalld):
+  - with --forwarding (implied by --advertise-routes): enables IPv4/IPv6
+    forwarding via /etc/sysctl.d/99-tailscale.conf and masquerading; only
+    subnet routers and exit nodes need either
   - optionally advertises subnet routes
-  - firewalld FedoraServer zone: masquerade on, ICMP echo blocked,
+  - firewalld default zone (FedoraServer or public): ICMP echo blocked,
     cockpit service removed; ssh service removed only with --drop-ssh
 
 Run as the sudo-capable target user; the script invokes sudo itself.
@@ -34,7 +37,12 @@ while (($#)); do
   case "$1" in
   --advertise-routes)
     advertise_routes="${2:?--advertise-routes requires a value}"
+    forwarding=1
     shift 2
+    ;;
+  --forwarding)
+    forwarding=1
+    shift
     ;;
   --drop-ssh)
     drop_ssh=1
@@ -82,7 +90,12 @@ command -v firewall-cmd >/dev/null 2>&1 || {
   exit 1
 }
 
-zone="FedoraServer"
+# Debian keeps sysctl in /usr/sbin, which is not on a regular user's PATH.
+PATH="$PATH:/usr/sbin:/sbin"
+
+# FedoraServer on Fedora Server, public on Debian.
+zone="$(sudo -n firewall-cmd --get-default-zone 2>/dev/null || true)"
+zone="${zone:-FedoraServer}"
 sysctl_conf="/etc/sysctl.d/99-tailscale.conf"
 sysctl_backup="${sysctl_conf}.before-universe"
 state_file="/var/lib/universe-vps-harden.state"
@@ -103,7 +116,7 @@ runssh_pref() {
 advertised_routes_now() {
   tailscale debug prefs 2>/dev/null |
     awk '
-/"AdvertiseRoutes"/ {inlist = 1; next}
+/"AdvertiseRoutes": \[$/ {inlist = 1; next}
 inlist && /\],?$/ {exit}
 inlist {
   gsub(/[", \t]/, "")
@@ -144,10 +157,15 @@ removed_services="$removed_services"
 masquerade_before="$masquerade_before"
 advertise_before="$advertise_before"
 sysctl_had_file="$sysctl_had_file"
+forwarding="$forwarding"
 EOF
   sudo install -d -m 755 "$(dirname "$state_file")"
   sudo install -o root -g root -m 600 "$temporary_state" "$state_file"
   rm -f -- "$temporary_state"
+}
+
+state_value() {
+  sudo sed -n "s/^$1=\"\([^\"]*\)\"\$/\1/p" "$state_file"
 }
 
 apply_sysctl() {
@@ -171,7 +189,7 @@ apply_sysctl() {
 apply_firewall_runtime() {
   local masquerade_before removed_services=""
   masquerade_before="$(zone_masquerade && printf yes || printf no)"
-  if [[ "$masquerade_before" == "no" ]]; then
+  if [[ "$forwarding" == "1" && "$masquerade_before" == "no" ]]; then
     sudo firewall-cmd --zone="$zone" --add-masquerade >/dev/null
   fi
   if ! zone_has_icmp_block echo-request; then
@@ -251,7 +269,7 @@ apply_policy() {
     exit 1
   fi
   if ! sudo firewall-cmd --zone="$zone" --list-all >/dev/null 2>&1; then
-    echo "Zone $zone not found; adjust the zone variable." >&2
+    echo "Zone $zone not found; check firewall-cmd --get-default-zone." >&2
     exit 1
   fi
   if [[ "$drop_ssh" == "1" ]]; then
@@ -261,7 +279,10 @@ apply_policy() {
   confirm APPLY || exit 1
 
   local sysctl_had_file advertise_before firewall_state removed_services masquerade_before
-  sysctl_had_file="$(apply_sysctl)"
+  sysctl_had_file=0
+  if [[ "$forwarding" == "1" ]]; then
+    sysctl_had_file="$(apply_sysctl)"
+  fi
   advertise_before="$(apply_routes)"
   firewall_state="$(apply_firewall_runtime)"
   removed_services="${firewall_state%%|*}"
@@ -290,12 +311,13 @@ rollback_policy() {
     exit 1
   fi
   confirm ROLLBACK || exit 1
-  # shellcheck source=/dev/null
-  local removed_services masquerade_before advertise_before sysctl_had_file
-  removed_services="$(sudo sed -n 's/^removed_services="\?\(.*\)"\?$/\1/p' "$state_file")"
-  masquerade_before="$(sudo sed -n 's/^masquerade_before="\?\(.*\)"\?$/\1/p' "$state_file")"
-  advertise_before="$(sudo sed -n 's/^advertise_before="\?\(.*\)"\?$/\1/p' "$state_file")"
-  sysctl_had_file="$(sudo sed -n 's/^sysctl_had_file="\?\(.*\)"\?$/\1/p' "$state_file")"
+  local removed_services masquerade_before advertise_before sysctl_had_file managed_forwarding
+  removed_services="$(state_value removed_services)"
+  masquerade_before="$(state_value masquerade_before)"
+  advertise_before="$(state_value advertise_before)"
+  sysctl_had_file="$(state_value sysctl_had_file)"
+  # State files from before --forwarding existed always managed it.
+  managed_forwarding="$(state_value forwarding)"
 
   revert_firewall_runtime "$removed_services" "$masquerade_before"
   sudo firewall-cmd --runtime-to-permanent >/dev/null
@@ -306,7 +328,9 @@ rollback_policy() {
     sudo tailscale set --advertise-routes=
   fi
 
-  if [[ "$sysctl_had_file" == "1" && "$(sudo test -e "$sysctl_backup" && printf yes || printf no)" == "yes" ]]; then
+  if [[ "${managed_forwarding:-1}" == "0" ]]; then
+    : # apply left forwarding alone
+  elif [[ "$sysctl_had_file" == "1" && "$(sudo test -e "$sysctl_backup" && printf yes || printf no)" == "yes" ]]; then
     sudo mv -f "$sysctl_backup" "$sysctl_conf"
     sudo sysctl -p "$sysctl_conf" >/dev/null
   else
