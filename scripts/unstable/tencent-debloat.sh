@@ -14,7 +14,8 @@ resellers of Tencent Lighthouse, such as SumoPod) and blocks its endpoints:
   - boot hooks: rc.local tuning scripts, the qcloud udev rule, and the
     cloud-init vendor data that runs provider scripts as root at every boot
   - apt, NTP, DNS, Go, npm and pip settings that point at Tencent
-  - firewalld policy "block-tencent" for 169.254.0.0/16 and Tencent DNS
+  - firewalld policy "block-tencent" for 169.254.0.0/16 and Tencent DNS, plus
+    "block-tencent-ctr" for containers; run apply again after installing Docker
 
 Run as a sudo-capable user, after ssh-server.sh, tailscale-ssh.sh and
 vps-harden.sh. Needs firewalld. Reboot afterwards, then run status.
@@ -42,6 +43,7 @@ PATH="$PATH:/usr/sbin:/sbin"
 
 qcloud="/usr/local/qcloud"
 policy="block-tencent"
+container_policy="block-tencent-ctr" # firewalld limits names to 17 characters
 blocked_nets=(169.254.0.0/16 183.60.83.19 183.60.82.98)
 # The agents live in these folders; an immutable file keeps each one from
 # being recreated.
@@ -249,11 +251,12 @@ remove_agents() {
   sudo udevadm control --reload
 }
 
-block_endpoints() {
-  local net rule
+# Reject the provider's addresses for traffic entering from one zone.
+block_from_zone() {
+  local policy="$1" zone="$2" net rule
   if ! sudo firewall-cmd --permanent --policy="$policy" --list-all >/dev/null 2>&1; then
     sudo firewall-cmd --permanent --new-policy="$policy" >/dev/null
-    sudo firewall-cmd --permanent --policy="$policy" --add-ingress-zone=HOST >/dev/null
+    sudo firewall-cmd --permanent --policy="$policy" --add-ingress-zone="$zone" >/dev/null
     sudo firewall-cmd --permanent --policy="$policy" --add-egress-zone=ANY >/dev/null
   fi
   for net in "${blocked_nets[@]}"; do
@@ -262,6 +265,14 @@ block_endpoints() {
       sudo firewall-cmd --permanent --policy="$policy" --add-rich-rule="$rule" >/dev/null
     fi
   done
+}
+
+block_endpoints() {
+  block_from_zone "$policy" HOST
+  # Docker creates this zone; its traffic is forwarded, so HOST misses it.
+  if sudo firewall-cmd --permanent --zone=docker --list-all >/dev/null 2>&1; then
+    block_from_zone "$container_policy" docker
+  fi
   sudo firewall-cmd --reload >/dev/null
 
   local hosts_now
