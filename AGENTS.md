@@ -1,6 +1,6 @@
 # Agent Guidelines
 
-Repo structure: `scripts/`, `fixes/`, `.config/fish/`, `darwin.lnk/`, `linux.lnk/`, `fleet/` (multi-machine management entrypoint, see `fleet/AGENTS.md`; skill in `fleet/skill`, linked at `.agents/skills/fleet`; private inventory in git-ignored `fleet/fleet.toml`, tracked example at `fleet/fleet.example.toml`)
+Repo structure: `scripts/`, `fixes/`, `.config/fish/`, `darwin.lnk/`, `linux.lnk/`, `fleet/` (multi-machine management entrypoint, see `fleet/AGENTS.md`; new boxes start at `fleet/PROVISIONING.md`; skill in `fleet/skill`, linked at `.agents/skills/fleet`; private inventory in git-ignored `fleet/fleet.toml`, tracked example at `fleet/fleet.example.toml`)
 
 ## Commands
 
@@ -52,5 +52,5 @@ node scripts/sort-keybinds.js  # after editing keybindings.json
 
 ## Safety
 
-- Never run `install.sh`, `sysprefs.sh`, `fonts.sh` (destructive, require sudo)
+- Never run `install.sh`, `sysprefs.sh`, `fonts.sh` (destructive, require sudo); `install.sh` is allowed only on a fresh box, following `fleet/PROVISIONING.md`
 - Preserve gitconfig signing

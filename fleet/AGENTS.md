@@ -8,6 +8,8 @@ lives in `fleet/skill/`, linked at `.agents/skills/fleet` (a tracked symlink),
 which `~/.agents/skills` and `~/.claude/skills` reach through their links
 into this repo.
 
+To set up a new box, follow `fleet/PROVISIONING.md`.
+
 Private machine inventory lives in `fleet/fleet.toml` (git-ignored): main
 machines, real hostnames, tailnet names, rex node aliases. `fleet/fleet.toml`
 is a copy of the sanitized, tracked `fleet/fleet.example.toml`; each machine

@@ -14,6 +14,9 @@ tailnet. Some of the boxes also run Rex. Every machine has this repo cloned at
 This repo is public. Discover hostnames, tailnet names, IPs and usernames at
 runtime, and keep them out of this repo and its commits.
 
+To set up a new box instead of managing existing ones, follow
+`~/.config/lnk/fleet/PROVISIONING.md`.
+
 ## Reach machines
 
 1. **Read the inventory first.** `~/.config/lnk/fleet/fleet.toml` (git-ignored,
