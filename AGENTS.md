@@ -19,7 +19,7 @@ python3 scripts/claude-memory-sync-peers.py [--dry-run] # two-way sync of that s
 python3 scripts/claude-json-clean.py [--apply] # prune dead projects/worktree sessions/repo paths/bridge placeholders from ~/.claude.json (dry run by default)
 bash scripts/completions.sh   # regenerate gitignored fish completions
 bash scripts/spotlight-exclude.sh [PATH...] # exclude noisy folders from Spotlight via mdexclude (installs it if missing)
-bash scripts/unstable/headless-x11.sh register|deregister|status # virtual X11 display (Xvfb + openbox) on headless Linux
+bash scripts/unstable/headless-x11.sh register|deregister|status|vnc-on|vnc-off # virtual X11 display (Xvfb + openbox) on headless Linux, optionally shared over tailnet-only VNC
 bash scripts/unstable/vnc-tailscale-only.sh register|deregister|status [--ssh] # allow VNC (and SSH) only from the tailnet: pf on macOS, firewalld on Linux
 bash scripts/unstable/tencent-debloat.sh apply|status # remove and block Tencent Cloud agents on a Debian VPS (Tencent Lighthouse and resellers)
 bash scripts/unstable/webos-tailscale.sh register|deregister|status HOST # Tailscale on a rooted LG webOS TV over SSH, started by a Homebrew Channel boot hook

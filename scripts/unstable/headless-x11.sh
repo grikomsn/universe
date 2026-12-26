@@ -21,6 +21,8 @@ auth_file="$state_dir/Xauthority"
 env_file="$state_dir/env"
 xvfb_unit="headless-xvfb.service"
 wm_unit="headless-openbox.service"
+vnc_unit="headless-vnc.service"
+vnc_password_file="$state_dir/vnc-password"
 
 usage() {
   cat <<'EOF'
@@ -28,6 +30,8 @@ Usage:
   headless-x11.sh status
   headless-x11.sh register [--display N] [--size WxHxD] [--force]
   headless-x11.sh deregister
+  headless-x11.sh vnc-on     # password on stdin, needed the first time
+  headless-x11.sh vnc-off
 
 Runs Xvfb on :N (default :99) plus openbox as systemd user services, enables
 linger so they start at boot, and writes DISPLAY, XAUTHORITY and
@@ -42,6 +46,11 @@ the virtual display and hang whatever asked for them.
 
 register refuses while a desktop session or display manager is running unless
 --force. Linux only; installs packages with sudo.
+
+vnc-on shares the display over VNC on port 5900, for tailnet devices only:
+x11vnc listens on localhost, and Tailscale Serve forwards the port. VNC uses
+only the first 8 characters of the password. Right-click the desktop for a
+menu with a terminal.
 EOF
 }
 
@@ -236,6 +245,7 @@ cmd_status() {
   else
     echo "display:       not answering"
   fi
+  echo "vnc unit:      $(unit_state "$vnc_unit")"
   echo "linger:        $(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null || echo unknown)"
   echo "shell DISPLAY: ${DISPLAY:-unset}"
   if command -v agent-desktop >/dev/null && [[ -f "$env_file" ]]; then
@@ -296,7 +306,98 @@ cmd_register() {
   fi
 }
 
+vnc_serve_off() {
+  if command -v tailscale >/dev/null; then
+    tailscale serve --tcp=5900 off >/dev/null 2>&1 || true
+  fi
+}
+
+cmd_vnc_on() {
+  display_ready || {
+    echo "the virtual display is not running; run register first" >&2
+    exit 1
+  }
+  command -v tailscale >/dev/null || {
+    echo "tailscale is not installed" >&2
+    exit 1
+  }
+  if [[ ! -s "$vnc_password_file" || ! -t 0 ]]; then
+    local password=""
+    IFS= read -r password || true
+    if [[ -n "$password" ]]; then
+      ((${#password} >= 6)) || {
+        echo "use a password of at least 6 characters" >&2
+        exit 1
+      }
+      (umask 077 && printf '%s\n' "${password:0:8}" >"$vnc_password_file")
+    fi
+  fi
+  [[ -s "$vnc_password_file" ]] || {
+    echo "pass a password on stdin" >&2
+    exit 1
+  }
+  if ! command -v x11vnc >/dev/null || ! command -v xterm >/dev/null; then
+    if command -v dnf >/dev/null; then
+      sudo dnf install -y x11vnc xterm
+    else
+      sudo apt-get update
+      sudo apt-get install -y x11vnc xterm
+    fi
+  fi
+
+  write_unit "$unit_dir/$vnc_unit" "$(
+    cat <<EOF
+[Unit]
+Description=VNC server for the headless display :$(sed -n 's/^DISPLAY=://p' "$env_file")
+BindsTo=$xvfb_unit
+After=$xvfb_unit $wm_unit
+StartLimitIntervalSec=0
+
+[Service]
+EnvironmentFile=$env_file
+ExecStart=$(command -v x11vnc) -norc -localhost -no6 -rfbport 5900 -passwdfile $vnc_password_file -forever -shared -quiet
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=$xvfb_unit
+EOF
+  )"
+  systemctl --user daemon-reload
+  systemctl --user enable "$vnc_unit"
+  systemctl --user restart "$vnc_unit"
+  tailscale serve --bg --tcp=5900 tcp://127.0.0.1:5900 >/dev/null
+
+  local tries=25
+  until grep -q '127.0.0.1:5900 ' < <(ss -Hltn) || ((--tries == 0)); do
+    sleep 0.2
+  done
+  ((tries > 0)) || {
+    echo "x11vnc did not start; see: journalctl --user -u $vnc_unit" >&2
+    exit 1
+  }
+  cmd_status
+  echo "VNC is on: port 5900 of this machine's tailnet name"
+}
+
+cmd_vnc_off() {
+  vnc_serve_off
+  systemctl --user disable --now "$vnc_unit" 2>/dev/null || true
+  # x11vnc exits non-zero when stopped, which systemd records as a failure.
+  systemctl --user reset-failed "$vnc_unit" 2>/dev/null || true
+  rm -f "$unit_dir/$vnc_unit" "$vnc_password_file"
+  systemctl --user daemon-reload
+  cmd_status
+}
+
 cmd_deregister() {
+  if [[ -f "$unit_dir/$vnc_unit" ]]; then
+    vnc_serve_off
+    systemctl --user disable --now "$vnc_unit" 2>/dev/null || true
+    # x11vnc exits non-zero when stopped, which systemd records as a failure.
+    systemctl --user reset-failed "$vnc_unit" 2>/dev/null || true
+    rm -f "$unit_dir/$vnc_unit"
+  fi
   systemctl --user disable --now "$wm_unit" "$xvfb_unit" 2>/dev/null || true
   rm -f "$unit_dir/$wm_unit" "$unit_dir/$xvfb_unit"
   rm -rf "$state_dir"
@@ -310,6 +411,8 @@ case "$action" in
 status) cmd_status ;;
 register) cmd_register ;;
 deregister) cmd_deregister ;;
+vnc-on) cmd_vnc_on ;;
+vnc-off) cmd_vnc_off ;;
 -h | --help | help) usage ;;
 *)
   echo "Unknown action: $action" >&2
