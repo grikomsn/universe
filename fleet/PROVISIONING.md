@@ -216,7 +216,7 @@ For the browser step:
 |---|---|
 | `scripts/unstable/rename-user.sh` | rename the image's default user |
 | `scripts/unstable/tailscale-ssh.sh` | turn on Tailscale SSH on a box that has already joined |
-| `scripts/unstable/ssh-server.sh` | key-only sshd, with rollback |
+| `scripts/unstable/ssh-server.sh` | key-only sshd, with rollback; `--tailnet-password` still takes passwords from the tailnet |
 | `scripts/unstable/vps-harden.sh` | close the public firewall, with rollback |
 | `scripts/unstable/tencent-debloat.sh` | remove and block Tencent agents |
 | `scripts/install.sh` | first-time setup: dotfiles, toolchains, packages |

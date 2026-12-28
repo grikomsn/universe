@@ -17,6 +17,10 @@ runtime, and keep them out of this repo and its commits.
 To set up a new box instead of managing existing ones, follow
 `~/.config/lnk/fleet/PROVISIONING.md`.
 
+For VNC, SSH or RDP access to the desktops, read
+`~/.config/lnk/fleet/REMOTE-ACCESS.md`. Never port-probe 5900 on the Fedora
+desktop (`nc -z`, scans): it crashes the VNC server and drops live sessions.
+
 ## Reach machines
 
 1. **Read the inventory first.** `~/.config/lnk/fleet/fleet.toml` (git-ignored,
