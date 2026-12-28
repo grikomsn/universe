@@ -80,11 +80,11 @@ fi
 
 if [[ "$(uname -s)" == "Linux" ]]; then
   if command -v dnf >/dev/null 2>&1; then
-    sudo dnf install -y fish git jq curl wget
+    sudo dnf install -y fish git jq curl rsync wget
   elif command -v apt-get >/dev/null 2>&1; then
     sudo apt-get update -q </dev/null
     sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y \
-      ca-certificates curl fish git gnupg jq unzip wget xz-utils </dev/null
+      ca-certificates curl fish git gnupg jq rsync unzip wget xz-utils </dev/null
   fi
   if command -v fish >/dev/null 2>&1; then
     fish_path="$(command -v fish)"
@@ -182,6 +182,13 @@ run_remote_installer render \
 run_remote_installer git-hunk \
   "${GITHUNK_INSTALL_URL:-https://raw.githubusercontent.com/nexxeln/git-hunk/2d00a577cc1a7946737e36b318923639facd25b3/install.sh}" \
   "${GITHUNK_INSTALL_SHA256:-e960acc8c8de0156a1e0dadd75ac28af1f57850058c4433b4830596f3c8966d1}"
+
+# Blacksmith CLI. An explicit install dir skips the installer's rc-file edits.
+# It needs rsync (installed above on Linux) and updates itself in the
+# background. Sign in per machine with `blacksmith auth login`.
+BLACKSMITH_INSTALL_DIR="$HOME/.local/bin" run_remote_installer blacksmith \
+  "${BLACKSMITH_INSTALL_URL:-https://get.blacksmith.sh}" \
+  "${BLACKSMITH_INSTALL_SHA256:-2bf4007423ed978454406f31b697851f7c1c95f7f114e7de95c090290b38584e}"
 
 "$REPO_DIR/scripts/cleanup-shell-injections.sh"
 
