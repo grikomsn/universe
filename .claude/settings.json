@@ -4,8 +4,16 @@
   "env": {
     "API_TIMEOUT_MS": "1200000",
     "BASH_DEFAULT_TIMEOUT_MS": "300000",
+    "CLAUDE_CODE_DISABLE_FEATURE_FLAGS": "1",
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
+    "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL": "1",
+    "CLAUDE_CODE_DISABLE_TERMINAL_TITLE": "1",
+    "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_FEEDBACK_COMMAND": "1",
     "DISABLE_TELEMETRY": "1"
   },
+  "feedbackSurveyRate": 0,
   "hooks": {
     "SessionStart": [
       {
@@ -22,9 +30,9 @@
       {
         "hooks": [
           {
-            "type": "command",
             "command": "/bin/sh -c 'rex __internal prompt-submit --agent claude 2>/dev/null || true'",
-            "timeout": 5
+            "timeout": 5,
+            "type": "command"
           }
         ]
       }
@@ -59,6 +67,7 @@
     "pptx": "name-only",
     "xlsx": "name-only"
   },
+  "skipWebFetchPreflight": true,
   "skipWorkflowUsageWarning": true,
   "switchModelsOnFlag": false,
   "theme": "auto",
