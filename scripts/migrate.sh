@@ -1,88 +1,73 @@
 #!/usr/bin/env bash
-#
-# migrate.sh - Re-clone lnk repo after history rewrite and re-sync dotfiles
-# Useful when git filter-repo or force push changed the remote tree.
-# Usage: migrate.sh [--force]  (--force re-clones even when HEADs match)
 
 set -euo pipefail
 
-REPO_URL="https://github.com/grikomsn/universe.git"
-REPO_DIR="$HOME/.config/lnk"
-BACKUP_DIR="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
+# migrate.sh - move this machine's lnk repo onto a rewritten remote history
+# (git filter-repo, force push) and re-sync the dotfiles.
+#
+# Works in place: git-ignored files such as fleet/fleet.toml and Snatch's live
+# folder stay where they are. The old commits stay on a backup branch, git
+# refuses to touch files with uncommitted changes, and `lnk pull` keeps real
+# files that block a link as *.lnk-backup.
+#
+# Usage: migrate.sh [--force]
+# When both sides have commits the other lacks, it only reports them; --force
+# then switches to the remote's history.
 
-echo "Checking lnk repo at $REPO_DIR..."
+repo="$HOME/.config/lnk"
+force=0
 
-if [[ ! -d "$REPO_DIR/.git" ]]; then
-  echo "Error: lnk repo not found at $REPO_DIR" >&2
+case "${1:-}" in
+"") ;;
+--force) force=1 ;;
+*)
+  echo "Usage: $0 [--force]" >&2
+  exit 2
+  ;;
+esac
+
+git -C "$repo" remote get-url origin >/dev/null || {
+  echo "no lnk repo with an origin remote at $repo" >&2
+  exit 1
+}
+cd "$repo"
+
+git fetch --quiet origin
+git remote set-head origin --auto >/dev/null
+remote="$(git symbolic-ref --short refs/remotes/origin/HEAD)"
+branch="$(git branch --show-current)"
+if [[ "$branch" != "${remote#origin/}" ]]; then
+  echo "on branch '${branch:-detached}'; switch to ${remote#origin/} first" >&2
   exit 1
 fi
 
-cd "$REPO_DIR"
+ahead="$(git rev-list --count "$remote..HEAD")"
+behind="$(git rev-list --count "HEAD..$remote")"
 
-if ! git remote get-url origin >/dev/null 2>&1; then
-  echo "Error: No origin remote configured" >&2
-  exit 1
-fi
-
-local_head=$(git rev-parse HEAD 2>/dev/null || echo "unknown")
-remote_head=$(git ls-remote origin HEAD 2>/dev/null | awk '{print $1}' || echo "unknown")
-mismatch=0
-
-if [[ "$local_head" != "$remote_head" && "$remote_head" != "unknown" ]]; then
-  echo "Detected git tree mismatch:"
-  echo "  Local HEAD:  $local_head"
-  echo "  Remote HEAD: $remote_head"
-  mismatch=1
-fi
-
-if [[ "$mismatch" -eq 0 && "${1:-}" != "--force" ]]; then
-  echo "Local and remote HEAD match; nothing to migrate (pass --force to re-clone anyway)."
+if ((ahead && behind == 0)); then
+  echo "Only unpushed commits here ($ahead); nothing to migrate."
   exit 0
 fi
 
-echo "Re-cloning lnk repo..."
+if ((ahead && behind)); then
+  echo "Histories differ: $ahead commit(s) only here, $behind only on $remote."
+  if ((force == 0)); then
+    echo "Newest commits that are only here:"
+    git --no-pager log --oneline -10 "$remote..HEAD"
+    echo "If the remote was rewritten, rerun with --force to switch to it." >&2
+    echo "If these are just unpushed commits, merge or rebase them instead." >&2
+    exit 1
+  fi
+  old_head="$(git rev-parse HEAD)"
+  backup="pre-migrate-$(date +%Y%m%d-%H%M%S)"
+  # --keep, not --hard: stop instead of overwriting uncommitted changes.
+  git reset --keep "$remote"
+  git branch --no-track "$backup" "$old_head"
+  echo "Switched to $remote; the old commits are on branch $backup."
+fi
 
-old_repo="${REPO_DIR}.old-$(date +%Y%m%d-%H%M%S)"
-mv "$REPO_DIR" "$old_repo"
-echo "Old repo moved to: $old_repo"
-
-mkdir -p "$(dirname "$REPO_DIR")"
-git clone --depth 1 "$REPO_URL" "$REPO_DIR"
-
-echo "Backing up existing dotfiles to $BACKUP_DIR..."
-mkdir -p "$BACKUP_DIR"
-
-for manifest in ".lnk" ".lnk.darwin" ".lnk.linux"; do
-  [[ -f "$REPO_DIR/$manifest" ]] || continue
-
-  while IFS= read -r path; do
-    [[ -z "$path" ]] && continue
-    [[ "$path" =~ ^# ]] && continue
-
-    target="$HOME/$path"
-
-    if [[ -e "$target" && ! -L "$target" ]]; then
-      backup_path="$BACKUP_DIR/$path"
-      mkdir -p "$(dirname "$backup_path")"
-      cp -R "$target" "$backup_path" 2>/dev/null || true
-      echo "  Backed up: $path"
-    fi
-  done <"$REPO_DIR/$manifest"
-done
-
-# The fresh clone above already is the lnk repo; `lnk init -r` would refuse
-# the non-empty directory.
-echo "Running lnk pull..."
 lnk pull
-
-if [[ "$(uname -s)" == "Darwin" ]]; then
-  lnk pull -H darwin
-fi
-if [[ "$(uname -s)" == "Linux" ]]; then
-  lnk pull -H linux
-fi
-
-echo ""
-echo "Migration complete!"
-echo "  Old repo: $old_repo"
-echo "  Backups:  $BACKUP_DIR"
+case "$(uname -s)" in
+Darwin) lnk pull -H darwin ;;
+Linux) lnk pull -H linux ;;
+esac
