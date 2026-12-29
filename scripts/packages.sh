@@ -68,6 +68,20 @@ join_docker_group() {
   fi
 }
 
+# Claude Code's Linux subprocess sandbox (bubblewrap) binds
+# /run/containerd/containerd.sock into the sandbox. containerd creates the
+# directory 0711 root:root, which makes bwrap fail with "Can't mkdir parents
+# ... Permission denied", so make it readable and keep it across reboots.
+prepare_bwrap_containerd() {
+  if ! command -v containerd >/dev/null 2>&1 && ! command -v dockerd >/dev/null 2>&1; then
+    return 0
+  fi
+  printf 'd /run/containerd 0755 root root -\n' | sudo tee /etc/tmpfiles.d/99-claude-bwrap.conf >/dev/null
+  if [[ -d /run/containerd ]]; then
+    sudo chmod 0755 /run/containerd
+  fi
+}
+
 case "$os_name" in
 Darwin)
   command -v brew >/dev/null || {
@@ -147,6 +161,7 @@ Linux)
     echo "neither dnf nor apt-get found; unsupported Linux." >&2
     exit 1
   fi
+  prepare_bwrap_containerd
   ;;
 *)
   echo "unsupported platform: $os_name" >&2

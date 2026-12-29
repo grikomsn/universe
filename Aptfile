@@ -8,6 +8,8 @@ acli
 build-essential
 # Clone of cat(1) with syntax highlighting (installed as batcat)
 bat
+# Unprivileged sandbox for Claude Code's subprocess env scrubbing
+bubblewrap
 # Cross-platform make
 cmake
 # Docker Engine, Buildx and Compose (packages.sh adds Docker's apt repo and
@@ -63,6 +65,8 @@ shellcheck
 shfmt
 # Fast real-time text search
 silversearcher-ag
+# Network relay for Claude Code's Linux sandbox
+socat
 # Terminal multiplexer
 tmux
 # Display directories as trees

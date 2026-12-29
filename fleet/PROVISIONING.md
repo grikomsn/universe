@@ -152,7 +152,10 @@ as the user. Connect with `ssh://USER@NAME.TAILNET`.
 ## 7. Optional parts
 
 - **Claude Code:** `curl -fsSL https://claude.ai/install.sh | bash`, then the
-  user runs `claude` to sign in.
+  user runs `claude` to sign in. The optional `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`
+  sandbox needs `bubblewrap` and `socat` (in the manifests) and a readable
+  `/run/containerd`; `packages.sh` writes `/etc/tmpfiles.d/99-claude-bwrap.conf`
+  for that.
 - **pnpm and yarn:** `corepack enable pnpm yarn`, then `corepack prepare
   --activate` for each.
 - **Desktop automation:** `bash scripts/unstable/headless-x11.sh register`

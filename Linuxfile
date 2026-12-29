@@ -15,6 +15,8 @@ asciinema
 bat
 # Searches a binary image for embedded files and executable code
 binwalk
+# Unprivileged sandbox for Claude Code's subprocess env scrubbing
+bubblewrap
 # Cloudflare Tunnel client (not in Fedora repos; use Cloudflare's rpm repo:
 #   https://pkg.cloudflare.com/)
 # cloudflared
@@ -98,6 +100,8 @@ ripgrep
 ShellCheck
 # Shell script formatter and parser
 shfmt
+# Network relay for Claude Code's Linux sandbox
+socat
 # Simple and flexible tool for managing secrets (not in Fedora repos; upstream
 #   rpm from github.com/getsops/sops/releases, or copr)
 # sops
