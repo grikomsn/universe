@@ -127,10 +127,11 @@ dotfiles, sets fish as the login shell, and installs packages from
 - **Commit signing:** without the signing key, turn off `commit.gpgsign`,
   `tag.gpgsign` and `tag.forceSignAnnotated` in `~/.gitconfig-private`.
 
-**Docker** (in the `Aptfile`): `packages.sh` binds published ports to localhost
-and makes firewalld block public ones, but only if firewalld is already
-installed. Docker turns IP forwarding on. Run `tencent-debloat.sh apply` again
-afterwards, so that its rules cover containers.
+**Docker** (in the `Aptfile` and `Linuxfile`): `packages.sh` binds published
+ports to localhost and makes firewalld block public ones, but only if firewalld
+is already installed. On Fedora it does this only before Docker's first install.
+Docker turns IP forwarding on. Run `tencent-debloat.sh apply` again afterwards,
+so that its rules cover containers.
 
 **Check:** `lnk pull` and `lnk pull -H linux` report nothing to do, `git
 status` is clean, and `agent-browser doctor` passes. Then test `docker run -p

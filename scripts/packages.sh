@@ -61,6 +61,13 @@ EOF
   fi
 }
 
+# Let the user run docker without sudo.
+join_docker_group() {
+  if getent group docker >/dev/null; then
+    sudo usermod -aG docker "$(id -un)"
+  fi
+}
+
 case "$os_name" in
 Darwin)
   command -v brew >/dev/null || {
@@ -82,6 +89,11 @@ Linux)
       exit 1
     }
     add_dnf_repo acli https://acli.atlassian.com/linux/rpm/acli.repo
+    add_dnf_repo docker-ce https://download.docker.com/linux/fedora/docker-ce.repo
+    # Leave an existing Docker alone: its containers may rely on public ports.
+    if ! command -v dockerd >/dev/null; then
+      keep_docker_private
+    fi
     # dnf5 aborts the whole transaction on a single unknown name;
     # --skip-unavailable installs the resolvable ones and reports the rest.
     if ! sudo dnf install -y --skip-unavailable "${packages[@]}"; then
@@ -94,6 +106,11 @@ Linux)
         echo "skipped (not in repos): $package" >&2
       fi
     done
+    # Unlike Debian's packages, the rpm does not start the service.
+    if command -v dockerd >/dev/null; then
+      sudo systemctl enable --now docker
+    fi
+    join_docker_group
   elif command -v apt-get >/dev/null; then
     aptfile="$repo/Aptfile"
     # shellcheck source=/dev/null
@@ -118,9 +135,7 @@ Linux)
       exit 1
     }
     sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}" </dev/null
-    if getent group docker >/dev/null; then
-      sudo usermod -aG docker "$(id -un)"
-    fi
+    join_docker_group
     # Debian renames these binaries; restore the upstream names.
     mkdir -p "$HOME/.local/bin"
     for pair in batcat:bat fdfind:fd; do

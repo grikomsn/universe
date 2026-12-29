@@ -20,6 +20,13 @@ binwalk
 # cloudflared
 # Cross-platform make
 cmake
+# Docker Engine, Buildx and Compose (packages.sh adds Docker's dnf repo and, on
+#   a box without Docker, keeps published ports private)
+docker-ce
+docker-ce-cli
+containerd.io
+docker-buildx-plugin
+docker-compose-plugin
 # Fetch system information on the command line (Brewfile: fastfetch)
 fastfetch
 # Simple, fast and user-friendly alternative to find (Brewfile: fd)
