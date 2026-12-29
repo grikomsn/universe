@@ -1,6 +1,6 @@
 # Agent Guidelines
 
-Repo structure: `scripts/`, `fixes/`, `.config/fish/`, `darwin.lnk/`, `linux.lnk/`, `fleet/` (multi-machine management entrypoint, see `fleet/AGENTS.md`; new boxes start at `fleet/PROVISIONING.md`; VNC/SSH access to the desktops is in `fleet/REMOTE-ACCESS.md`; skill in `fleet/skill`, linked at `.agents/skills/fleet`; private inventory in git-ignored `fleet/fleet.toml`, tracked example at `fleet/fleet.example.toml`)
+Repo structure: `scripts/` (`scripts/unstable/` for system-level, per-machine ones), `.config/fish/`, `darwin.lnk/`, `linux.lnk/`, `fleet/` (multi-machine management entrypoint, see `fleet/AGENTS.md`; new boxes start at `fleet/PROVISIONING.md`; VNC/SSH access to the desktops is in `fleet/REMOTE-ACCESS.md`; skill in `fleet/skill`, linked at `.agents/skills/fleet`; private inventory in git-ignored `fleet/fleet.toml`, tracked example at `fleet/fleet.example.toml`)
 
 ## Commands
 
@@ -12,13 +12,16 @@ brew bundle --global         # update Homebrew packages
 bash scripts/vscode.sh        # setup VS Code-compatible editors
 bash scripts/vscode-migrate.sh # migrate filesystem links
 bash scripts/vscode-sync.sh   # sync extensions
-bash scripts/vscode-bisect.sh # check drift
+bash scripts/vscode-sync.sh --check # only show extension drift
 bash scripts/skills-restore.sh # restore skills from .agents/.skill-lock.json
 bash scripts/claude-memory-sync.sh # link ~/.claude/projects/*/memory into the canonical store ~/.claude/memories
 python3 scripts/claude-memory-sync-peers.py [--dry-run] # two-way sync of that store with fleet peers over rex (3-way merge, backups in ~/.cache/claude-memory-sync)
 python3 scripts/claude-json-clean.py [--apply] # prune dead projects/worktree sessions/repo paths/bridge placeholders from ~/.claude.json (dry run by default)
+bash scripts/migrate.sh [--force] # after a remote history rewrite: switch to it in place, old commits kept on a backup branch
+bash scripts/fish-history-cleanup.sh [--max-repetitions=N] [--dry-run] # dedupe fish history, with a backup (fish: fish-history-cleanup)
 bash scripts/completions.sh   # regenerate gitignored fish completions
 bash scripts/spotlight-exclude.sh [PATH...] # exclude noisy folders from Spotlight via mdexclude (installs it if missing)
+bash scripts/unstable/doctor.sh [--strict] # check tooling, manifests, signing, SSH and Tailscale
 bash scripts/unstable/headless-x11.sh register|deregister|status|vnc-on|vnc-off # virtual X11 display (Xvfb + openbox, or Xfce with register --desktop xfce) on headless Linux, optionally shared over tailnet-only VNC
 bash scripts/unstable/vnc-tailscale-only.sh register|deregister|status [--ssh] # allow VNC (and SSH) only from the tailnet: pf on macOS, firewalld on Linux
 bash scripts/unstable/tencent-debloat.sh apply|status # remove and block Tencent Cloud agents on a Debian VPS (Tencent Lighthouse and resellers)
