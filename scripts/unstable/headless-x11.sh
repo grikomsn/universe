@@ -297,7 +297,7 @@ tune_xfce() {
 }
 
 cmd_register() {
-  if has_graphical_session && ((!force)); then
+  if has_graphical_session && ((force == 0)); then
     echo "a desktop session or display manager is running; use its display, or pass --force" >&2
     exit 1
   fi
