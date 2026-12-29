@@ -21,6 +21,19 @@ add_apt_repo() {
   echo "deb [arch=$(dpkg --print-architecture) signed-by=$key] $repo" | sudo tee "$list" >/dev/null
 }
 
+# Add a third-party dnf repository unless its repo file already exists. A
+# failed download only skips that repository's packages.
+add_dnf_repo() {
+  local name="$1" url="$2" data
+  local file="/etc/yum.repos.d/$name.repo"
+  [[ ! -s "$file" ]] || return 0
+  if data="$(curl -fsSL "$url")"; then
+    printf '%s\n' "$data" | sudo tee "$file" >/dev/null
+  else
+    echo "warn: could not download $url" >&2
+  fi
+}
+
 # Docker publishes ports on every address and past the firewall by default.
 # Set this up before its first start: bind them to localhost, and let
 # firewalld block the ones a container still asks to publish publicly.
@@ -68,6 +81,7 @@ Linux)
       echo "no packages listed in $linuxfile" >&2
       exit 1
     }
+    add_dnf_repo acli https://acli.atlassian.com/linux/rpm/acli.repo
     # dnf5 aborts the whole transaction on a single unknown name;
     # --skip-unavailable installs the resolvable ones and reports the rest.
     if ! sudo dnf install -y --skip-unavailable "${packages[@]}"; then
@@ -75,7 +89,8 @@ Linux)
       exit 1
     fi
     for package in "${packages[@]}"; do
-      if ! grep -q . < <(dnf -q repoquery "$package" 2>/dev/null); then
+      # By capability: some entries are virtual names (awscli, gnupg) or paths.
+      if ! rpm -q --whatprovides "$package" >/dev/null; then
         echo "skipped (not in repos): $package" >&2
       fi
     done

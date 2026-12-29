@@ -48,6 +48,7 @@ php-intl
 php-mbstring
 php-mysql
 php-pcov
+php-sqlite3
 php-xml
 php-zip
 composer

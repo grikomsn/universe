@@ -1,4 +1,4 @@
-function brew-everything --description 'upgrade bun deno fnm rustup brew mas dnf etc.'
+function brew-everything --description 'upgrade bun deno fnm rustup brew mas dnf apt etc.'
     if type -q bun
         echo '==> bun'
         bun upgrade
@@ -31,6 +31,12 @@ function brew-everything --description 'upgrade bun deno fnm rustup brew mas dnf
         echo '==> dnf'
         sudo dnf upgrade -y
         sudo dnf autoremove -y
+    end
+    if type -q apt-get
+        echo '==> apt'
+        sudo apt-get update
+        sudo apt-get upgrade -y
+        sudo apt-get autoremove -y
     end
     if type -q flatpak
         echo '==> flatpak'

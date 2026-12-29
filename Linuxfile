@@ -2,6 +2,8 @@
 # One package per line; lines starting with # are comments.
 # Consumed by scripts/packages.sh.
 
+# Official Atlassian command-line interface (packages.sh adds its dnf repo)
+acli
 # Run your GitHub Actions locally
 act
 # Record and share terminal sessions
@@ -22,9 +24,10 @@ cmake
 fastfetch
 # Simple, fast and user-friendly alternative to find (Brewfile: fd)
 fd-find
-# Play, record, convert, and stream select audio and video codecs (Fedora's
-#   patent-free build; full ffmpeg needs RPM Fusion)
-ffmpeg-free
+# Play, record, convert, and stream audio and video. Listed by path: Fedora's
+#   patent-free ffmpeg-free satisfies it, and so does RPM Fusion's ffmpeg, which
+#   conflicts with ffmpeg-free and would make dnf refuse this whole list
+/usr/bin/ffmpeg
 # Command-line fuzzy finder (fish key bindings in conf.d/fzf.fish)
 fzf
 # Manage Flutter SDK versions per project (not in Fedora repos; scripts/globals.sh
@@ -55,9 +58,8 @@ ImageMagick
 innoextract
 # Lightweight and flexible command-line JSON processor
 jq
-# Simple terminal UI for git commands (not in Fedora repos; use the
-#   atim/lazygit copr)
-# lazygit
+# Simple terminal UI for git commands
+lazygit
 # GNU make (native builds, e.g. node-gyp)
 make
 # Send files easily, securely, and reliably (not in Fedora repos; use pipx)
@@ -100,6 +102,10 @@ tmux
 tree
 # Share terminals over the web
 ttyd
+# Needed by the bun, deno and fnm installers
+unzip
+# Your CLI home video recorder
+vhs
 # Internet file retriever (Fedora's wget is provided by wget2)
 wget2-wget
 # Z shell, a UNIX command interpreter

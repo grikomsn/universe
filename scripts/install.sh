@@ -80,7 +80,7 @@ fi
 
 if [[ "$(uname -s)" == "Linux" ]]; then
   if command -v dnf >/dev/null 2>&1; then
-    sudo dnf install -y fish git jq curl rsync wget
+    sudo dnf install -y curl fish git jq rsync unzip wget xz
   elif command -v apt-get >/dev/null 2>&1; then
     sudo apt-get update -q </dev/null
     sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y \
