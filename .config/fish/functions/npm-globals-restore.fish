@@ -1,7 +1,8 @@
 function npm-globals-restore --description 'install Npmfile packages missing from the default fnm node'
     # npm globals belong to one Node version, so a new default starts with none.
     type -q fnm; or return 0
-    set -l npmfile (path resolve $__fish_config_dir)/../../Npmfile
+    set -l repo (path resolve $__fish_config_dir)/../..
+    set -l npmfile $repo/Npmfile
     test -f $npmfile; or return 0
 
     set -l root (fnm exec --using=default npm root --global 2>/dev/null)
@@ -17,6 +18,5 @@ function npm-globals-restore --description 'install Npmfile packages missing fro
     set -q missing[1]; or return 0
 
     echo "restoring npm globals: $missing"
-    # npm 12 blocks install scripts by default; these need postinstall to link their native binary
-    fnm exec --using=default npm install --global --allow-scripts=agent-browser,agent-desktop $missing@latest
+    fnm exec --using=default bash $repo/scripts/npm-globals-install.sh $missing@latest
 end

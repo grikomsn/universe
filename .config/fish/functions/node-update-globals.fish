@@ -52,13 +52,13 @@ function node-update-globals --description 'update node versions via fnm, set lt
     corepack prepare --activate yarn@1.22.22
 
     # npm global packages, from the repo's Npmfile (corepack is handled above)
-    set -l npmfile (path resolve $__fish_config_dir)/../../Npmfile
+    set -l repo (path resolve $__fish_config_dir)/../..
+    set -l npmfile $repo/Npmfile
     set -l npm_pkgs (string match -rv '^\s*(#|$)' <$npmfile | string match -v corepack)
 
     # Update npm globals (skip npm update to avoid .DS_Store issues)
     if type -q npm
-        # npm 12 blocks install scripts by default; these need postinstall to link their native binary
-        npm -g install --allow-scripts=agent-browser,agent-desktop $npm_pkgs $argv
+        bash $repo/scripts/npm-globals-install.sh $npm_pkgs $argv
     end
 
     # Ensure npm packages are not in pnpm
@@ -91,7 +91,7 @@ function node-update-globals --description 'update node versions via fnm, set lt
     end
 
     # bun global packages, from the repo's Bunfile
-    set -l bunfile (path resolve $__fish_config_dir)/../../Bunfile
+    set -l bunfile $repo/Bunfile
     set -l bun_pkgs (string match -rv '^\s*(#|$)' <$bunfile)
 
     # Update bun globals

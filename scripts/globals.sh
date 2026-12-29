@@ -48,9 +48,7 @@ if command -v npm >/dev/null; then
   while IFS= read -r pkg; do
     npm_pkgs+=("$pkg@latest")
   done < <(manifest Npmfile)
-  # npm 12 blocks dependency install scripts by default; these packages need
-  # their postinstall to link the native binary.
-  run_step "npm globals" npm install -g --allow-scripts=agent-browser,agent-desktop "${npm_pkgs[@]}"
+  run_step "npm globals" bash "$script_dir/npm-globals-install.sh" "${npm_pkgs[@]}"
   # agent-browser drives its own Chrome for Testing; fetch it if missing. On
   # Linux, --with-deps also installs Chrome's system libraries/fonts via sudo.
   if command -v agent-browser >/dev/null; then
