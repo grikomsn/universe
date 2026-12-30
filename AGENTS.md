@@ -19,6 +19,7 @@ python3 scripts/claude-memory-sync-peers.py [--dry-run] # two-way sync of that s
 python3 scripts/claude-json-clean.py [--apply] # prune dead projects/worktree sessions/repo paths/bridge placeholders from ~/.claude.json (dry run by default)
 bash scripts/migrate.sh [--force] # after a remote history rewrite: switch to it in place, old commits kept on a backup branch
 bash scripts/fish-history-cleanup.sh [--max-repetitions=N] [--dry-run] # dedupe fish history, with a backup (fish: fish-history-cleanup)
+bash scripts/bash-link.sh    # link the current bash (Homebrew's on macOS) at /usr/local/bin/bash, one path for shared settings (sudo)
 bash scripts/completions.sh   # regenerate gitignored fish completions
 bash scripts/spotlight-exclude.sh [PATH...] # exclude noisy folders from Spotlight via mdexclude (installs it if missing)
 bash scripts/unstable/doctor.sh [--strict] # check tooling, manifests, signing, SSH and Tailscale

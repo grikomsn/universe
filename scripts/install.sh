@@ -202,6 +202,9 @@ source "$REPO_DIR/.profile"
 # globals, completions, and editor extensions.
 bash "$REPO_DIR/bootstrap.sh"
 
+# After the packages: on macOS the link points at Homebrew's bash.
+bash "$REPO_DIR/scripts/bash-link.sh" || true
+
 # xcodebuild needs the full Xcode app, which only arrives with the Brewfile's
 # mas entries above; with just the Command Line Tools it exits 1.
 if [[ "$(uname -s)" == "Darwin" ]] && xcodebuild -version >/dev/null 2>&1; then
