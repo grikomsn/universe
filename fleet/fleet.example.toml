@@ -16,14 +16,13 @@ role = "local machine; runs the rex home server"
 [machines.box-a]
 os = "linux"
 tailscale = "box-a.example-tailnet.ts.net"
-# A rex personal server advertises itself as its own tailscale node, so a
-# rex node name usually differs from its host machine's hostname:
-rex-node = "box-a-rex"
+# Rex host label, as saved with: rex hosts add box-a ssh://<tailscale name>
+rex-node = "box-a"
 
 [machines.box-b]
 os = "linux"
 tailscale = "box-b.example-tailnet.ts.net"
-rex-node = "box-b-rex"
+rex-node = "box-b"
 
 # Everything else on the tailnet (phones, tablets, appliances, ad-hoc
 # boxes) is just available — discover it at runtime, don't manage it here.

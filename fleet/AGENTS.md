@@ -14,7 +14,7 @@ For VNC, SSH and RDP access to the desktops, read `fleet/REMOTE-ACCESS.md`.
 Never port-probe 5900 on the Fedora desktop: it crashes the VNC server.
 
 Private machine inventory lives in `fleet/fleet.toml` (git-ignored): main
-machines, real hostnames, tailnet names, rex node aliases. `fleet/fleet.toml`
+machines, real hostnames, tailnet names, rex host labels. `fleet/fleet.toml`
 is a copy of the sanitized, tracked `fleet/fleet.example.toml`; each machine
 keeps its own. Read it when a task needs names; never paste its contents
 into commits, scratchpads or other repos.

@@ -27,8 +27,9 @@ desktop (`nc -z`, scans): it crashes the VNC server and drops live sessions.
    see `fleet/AGENTS.md`) lists the main machines under `[fleet].main` and each
    machine's `tailscale` name and `rex-node`.
    - "All my machines" means `[fleet].main`. Sync and clean up only those.
-   - A `rex-node` is the Rex server's own tailnet identity on that machine,
-     not another machine. Don't probe it or sync it; reach the host over ssh.
+   - A `rex-node` is that machine's Rex host label, not another machine. Rex
+     reaches it over `ssh://`. If `rex hosts list` lacks the label, use
+     `rex -S ssh://<tailscale name>`.
 2. **Find other candidates** only when the inventory is missing or the user
    names a box it doesn't list. Check `tailscale status --json`, using `.Self`
    and `.Peer[]` with their `.DNSName`, `.OS` and `.Online`. Also check `rex
