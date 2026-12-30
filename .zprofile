@@ -7,6 +7,12 @@ if [[ -n "${HOMEBREW_PREFIX:-}" && -x "$HOMEBREW_PREFIX/bin/brew" ]]; then
   fi
 fi
 
+# /etc/zprofile ran path_helper after .zshenv sourced .profile; source it again
+# to move the entries that ended up behind /usr/bin back in front.
+if [[ "$OSTYPE" == darwin* && -r "$HOME/.profile" ]]; then
+  source "$HOME/.profile"
+fi
+
 # Where `mkcert -CAROOT` resolves to ($CAROOT if set, else the macOS or XDG
 # data dir), checked directly to skip the subprocess.
 if [[ -n "${CAROOT:-}" ]]; then

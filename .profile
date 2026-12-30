@@ -32,16 +32,31 @@ if [ ! -S "${SSH_AUTH_SOCK:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ]; then
   unset ssh_auth_sock
 fi
 
+# Put a directory in front, unless it already comes before /usr/bin. macOS
+# login shells run path_helper, which moves everything else behind the system
+# directories, so an entry that is merely present may still be shadowed.
 path_prepend() {
   [ -d "$1" ] || return 0
   if [ -z "${PATH:-}" ]; then
     PATH="$1"
     return
   fi
-  case ":$PATH:" in
-    *":$1:"*) ;;
-    *) PATH="$1:$PATH" ;;
+  path_rest=":$PATH:"
+  case "${path_rest%%:/usr/bin:*}:" in
+    *":$1:"*)
+      unset path_rest
+      return 0
+      ;;
   esac
+  while :; do
+    case "$path_rest" in
+      *":$1:"*) path_rest="${path_rest%%":$1:"*}:${path_rest#*":$1:"}" ;;
+      *) break ;;
+    esac
+  done
+  path_rest="${path_rest#:}"
+  PATH="$1:${path_rest%:}"
+  unset path_rest
 }
 
 path_prepend "/usr/local/sbin"
