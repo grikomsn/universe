@@ -1,4 +1,4 @@
-tap "0xbreadguy/tap"
+tap "0xbreadguy/tap", "https://github.com/0xBreadguy/homebrew-tap"
 tap "ardia-browser/tap"
 tap "atlassian/acli"
 tap "grikomsn/tap"
@@ -11,6 +11,10 @@ tap "tw93/tap", trusted: { formulae: ["mole"] }
 tap "yarlson/lnk"
 # Run your GitHub Actions locally
 brew "act"
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
+# Static checker for GitHub Actions workflow files
+brew "actionlint"
 # Record and share terminal sessions
 brew "asciinema"
 # Code searching, linting, rewriting
@@ -111,8 +115,6 @@ brew "pinentry-mac"
 brew "premake"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
-# Static analysis and lint tool, for (ba)sh scripts
-brew "shellcheck"
 # Autoformat shell script source code
 brew "shfmt"
 # Editor of encrypted files
@@ -131,6 +133,8 @@ brew "ttyd"
 brew "vhs"
 # Internet file retriever
 brew "wget"
+# Port of OpenAI's Whisper model in C/C++
+brew "whisper.cpp"
 # Generate your Xcode project from a spec file and your folder structure
 brew "xcodegen"
 # UNIX shell (command interpreter)
@@ -157,6 +161,8 @@ cask "ardia-browser/tap/ardia", trusted: true
 cask "betterdisplay"
 # Open source desktop password manager with encrypted vault and autofilling
 cask "bitwarden"
+# Design tool for layout, photo editing, shaders and code
+cask "grikomsn/tap/bleed", trusted: true
 # Anthropic's official Claude AI desktop app
 cask "claude"
 # Terminal-based AI coding assistant
@@ -343,7 +349,6 @@ vscode "ms-toolsai.vscode-jupyter-slideshow"
 vscode "ms-vscode-remote.remote-containers"
 vscode "ms-vscode-remote.remote-ssh"
 vscode "ms-vscode-remote.remote-ssh-edit"
-vscode "ms-vscode.azure-repos"
 vscode "ms-vscode.hexeditor"
 vscode "ms-vscode.makefile-tools"
 vscode "ms-vscode.remote-explorer"
@@ -387,3 +392,13 @@ vscode "zengxingxin.sort-js-object-keys"
 go "golang.org/x/tools/cmd/goimports"
 go "golang.org/x/tools/gopls"
 go "honnef.co/go/tools/cmd/staticcheck"
+npm "agent-browser"
+npm "agent-desktop"
+npm "corepack"
+npm "fish-lsp"
+npm "neovim"
+npm "prettier"
+npm "serve"
+npm "tsx"
+npm "turbo"
+npm "vercel"
